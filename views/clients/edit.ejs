@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Client | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'clients', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Edit Client', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-user-edit me-2 text-gold"></i>Edit: <%= client.full_name %></h4>
+      <a href="/clients/<%= client.id %>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <form action="/clients/<%= client.id %>/edit" method="POST">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-user"></i>Personal Information</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Full Name *</label><input type="text" name="full_name" class="form-control" value="<%= client.full_name %>" required></div>
+              <div class="col-md-6"><label class="form-label">Client Type *</label><select name="client_type" class="form-select" required><% ['Buyer','Seller','Tenant','Landlord','Investor'].forEach(t => { %><option value="<%= t %>" <%= client.client_type===t?'selected':'' %>><%= t %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Phone *</label><input type="tel" name="phone" class="form-control" value="<%= client.phone %>" required></div>
+              <div class="col-md-6"><label class="form-label">WhatsApp</label><input type="tel" name="whatsapp" class="form-control" value="<%= client.whatsapp || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="<%= client.email || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">CNIC</label><input type="text" name="cnic" class="form-control" value="<%= client.cnic || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">City</label><input type="text" name="city" class="form-control" value="<%= client.city || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">Address</label><input type="text" name="address" class="form-control" value="<%= client.address || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">Min Budget (PKR)</label><input type="number" name="budget_min" class="form-control" value="<%= client.budget_min %>"></div>
+              <div class="col-md-6"><label class="form-label">Max Budget (PKR)</label><input type="number" name="budget_max" class="form-control" value="<%= client.budget_max %>"></div>
+              <div class="col-md-6"><label class="form-label">Preferred Location</label><input type="text" name="preferred_location" class="form-control" value="<%= client.preferred_location || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">Preferred Property Type</label><select name="preferred_property_type" class="form-select"><option value="">Any</option><% ['House','Apartment','Villa','Commercial Shop','Office','Plaza','Warehouse','Plot','Agricultural Land'].forEach(t => { %><option value="<%= t %>" <%= client.preferred_property_type===t?'selected':'' %>><%= t %></option><% }) %></select></div>
+              <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3"><%= client.notes || '' %></textarea></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-cog"></i>Settings</div>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label">Status</label><select name="status" class="form-select"><option value="active" <%= client.status==='active'?'selected':'' %>>Active</option><option value="inactive" <%= client.status==='inactive'?'selected':'' %>>Inactive</option></select></div>
+              <div class="col-12"><label class="form-label">Assigned Agent</label><select name="assigned_agent_id" class="form-select"><option value="">No Agent</option><% agents.forEach(a => { %><option value="<%= a.id %>" <%= client.assigned_agent_id==a.id?'selected':'' %>><%= a.name %></option><% }) %></select></div>
+            </div>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gold btn-lg"><i class="fas fa-save me-2"></i>Update Client</button>
+            <a href="/clients/<%= client.id %>" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

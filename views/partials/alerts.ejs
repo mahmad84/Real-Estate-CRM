@@ -1,0 +1,18 @@
+<% if (locals.successMsg) { %>
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+  <i class="fas fa-check-circle me-2"></i><%= locals.successMsg %>
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (locals.errorMsg) { %>
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+  <i class="fas fa-exclamation-circle me-2"></i><%= locals.errorMsg %>
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<% } %>
+<% if (locals.infoMsg) { %>
+<div class="alert alert-info alert-dismissible fade show" role="alert">
+  <i class="fas fa-info-circle me-2"></i><%= locals.infoMsg %>
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+<% } %>

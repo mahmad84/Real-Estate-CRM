@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'payments', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Payments', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="stat-card bg-gradient-green">
+          <div class="stat-value text-white">PKR <%= (totalAmount/1000000).toFixed(2) %>M</div>
+          <div class="stat-label text-white-muted">Total Received</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card"><div class="stat-value"><%= totalCount %></div><div class="stat-label">Total Payments</div></div>
+      </div>
+    </div>
+
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/payments">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-2"><select name="type" class="form-select"><option value="">All Types</option><% ['booking_payment','sale_payment','monthly_rent','security_deposit','commission','maintenance','other'].forEach(t => { %><option value="<%= t %>" <%= filters.type===t?'selected':'' %>><%= t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+          <div class="col-md-2"><select name="method" class="form-select"><option value="">All Methods</option><% ['Cash','Bank Transfer','JazzCash','EasyPaisa','Cheque','Other'].forEach(m => { %><option value="<%= m %>" <%= filters.method===m?'selected':'' %>><%= m %></option><% }) %></select></div>
+          <div class="col-md-2"><input type="date" name="from_date" class="form-control" value="<%= filters.from_date||'' %>" placeholder="From"></div>
+          <div class="col-md-2"><input type="date" name="to_date" class="form-control" value="<%= filters.to_date||'' %>" placeholder="To"></div>
+          <div class="col-md-1"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button></div>
+          <div class="col-md-1"><a href="/payments" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-header">
+      <div><h4><i class="fas fa-credit-card me-2 text-gold"></i>Payments</h4><small class="text-muted"><%= totalCount %> records</small></div>
+      <button class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#addPaymentModal"><i class="fas fa-plus me-2"></i>Record Payment</button>
+    </div>
+
+    <div class="card crm-card">
+      <div class="card-body p-0">
+        <% if (payments.length === 0) { %>
+          <div class="empty-state py-5"><i class="fas fa-credit-card"></i><h5>No Payments Found</h5></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Payment ID</th><th>Type</th><th>Payer</th><th>Amount</th><th>Method</th><th>Ref</th><th>Date</th><th>Related</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <% payments.forEach(p => { %>
+              <tr>
+                <td><code class="text-primary"><%= p.payment_id %></code></td>
+                <td><span class="badge bg-soft-primary text-primary"><%= p.payment_type.replace(/_/g,' ') %></span></td>
+                <td><%= p.payer_name||p.client_name||'-' %></td>
+                <td class="fw-bold text-success">PKR <%= Number(p.amount).toLocaleString() %></td>
+                <td><%= p.payment_method %></td>
+                <td><small><%= p.reference_number||'-' %></small></td>
+                <td><%= p.payment_date %></td>
+                <td><small><%= p.deal_id||p.rental_id||'-' %></small></td>
+                <td><span class="badge bg-success"><%= p.status %></span></td>
+                <td>
+                  <% if (user.role === 'admin' || user.role === 'accountant') { %>
+                  <form action="/payments/<%= p.id %>/delete" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-danger" data-confirm="Delete this payment?"><i class="fas fa-trash"></i></button></form>
+                  <% } %>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Payment Modal -->
+<div class="modal fade" id="addPaymentModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-credit-card me-2"></i>Record Payment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form action="/payments/add" method="POST">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Payment Type *</label><select name="payment_type" class="form-select" required><% ['booking_payment','sale_payment','monthly_rent','security_deposit','commission','maintenance','other'].forEach(t => { %><option value="<%= t %>"><%= t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Payment Method *</label><select name="payment_method" class="form-select" required><% ['Cash','Bank Transfer','JazzCash','EasyPaisa','Cheque','Other'].forEach(m => { %><option value="<%= m %>"><%= m %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Amount (PKR) *</label><input type="number" name="amount" class="form-control" required placeholder="0" step="100"></div>
+            <div class="col-md-6"><label class="form-label">Payment Date *</label><input type="date" name="payment_date" class="form-control" required value="<%= new Date().toISOString().split('T')[0] %>"></div>
+            <div class="col-md-6"><label class="form-label">Payer Name</label><input type="text" name="payer_name" class="form-control" placeholder="Name of payer"></div>
+            <div class="col-md-6"><label class="form-label">Reference Number</label><input type="text" name="reference_number" class="form-control" placeholder="Transaction / Cheque no."></div>
+            <div class="col-md-6"><label class="form-label">Related Deal</label><select name="related_deal_id" class="form-select"><option value="">None</option><% deals.forEach(d => { %><option value="<%= d.id %>"><%= d.deal_id %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Related Rental</label><select name="related_rental_id" class="form-select"><option value="">None</option><% rentals.forEach(r => { %><option value="<%= r.id %>"><%= r.rental_id %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Client</label><select name="related_client_id" class="form-select"><option value="">None</option><% clients.forEach(c => { %><option value="<%= c.id %>"><%= c.full_name %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Status</label><select name="status" class="form-select"><option value="completed">Completed</option><option value="pending">Pending</option></select></div>
+            <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-gold"><i class="fas fa-save me-2"></i>Record Payment</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

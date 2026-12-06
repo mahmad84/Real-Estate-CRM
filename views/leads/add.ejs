@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Lead | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'leads', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Add Lead', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-plus me-2 text-gold"></i>Add New Lead</h4>
+      <a href="/leads" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <form action="/leads/add" method="POST">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-user"></i>Lead Information</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Customer Name *</label><input type="text" name="customer_name" class="form-control" required placeholder="Full name"></div>
+              <div class="col-md-6"><label class="form-label">Phone *</label><input type="tel" name="phone" class="form-control" required placeholder="03xxxxxxxxx"></div>
+              <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" placeholder="email@example.com"></div>
+              <div class="col-md-6"><label class="form-label">Lead Source *</label><select name="lead_source" class="form-select" required><option value="">Select Source</option><% ['Website','Facebook','Instagram','WhatsApp','Phone Call','Walk-in','Referral','Other'].forEach(s => { %><option value="<%= s %>"><%= s %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Interested Property</label><select name="interested_property_id" class="form-select"><option value="">No specific property</option><% properties.forEach(p => { %><option value="<%= p.id %>"><%= p.title %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Budget (PKR)</label><input type="number" name="budget" class="form-control" placeholder="0" step="10000"></div>
+              <div class="col-md-6"><label class="form-label">Preferred Location</label><input type="text" name="preferred_location" class="form-control" placeholder="e.g. DHA, Gulberg"></div>
+              <div class="col-md-6"><label class="form-label">Next Follow-up Date</label><input type="datetime-local" name="next_followup_date" class="form-control"></div>
+              <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Notes about this lead..."></textarea></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-cog"></i>Assignment & Status</div>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label">Status</label><select name="status" class="form-select"><% ['new','contacted','interested','follow_up','site_visit','negotiation'].forEach(s => { %><option value="<%= s %>"><%= s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+              <div class="col-12"><label class="form-label">Assigned Agent</label><select name="assigned_agent_id" class="form-select"><option value="">Select Agent</option><% agents.forEach(a => { %><option value="<%= a.id %>" <%= user.role==='agent'&&user.id==a.id?'selected':'' %>><%= a.name %></option><% }) %></select></div>
+            </div>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gold btn-lg"><i class="fas fa-save me-2"></i>Save Lead</button>
+            <a href="/leads" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

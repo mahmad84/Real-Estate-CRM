@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Property | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'properties', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Edit Property', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-edit me-2 text-gold"></i>Edit: <%= property.title %></h4>
+      <a href="/properties/<%= property.id %>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+    <form action="/properties/<%= property.id %>/edit" method="POST" enctype="multipart/form-data">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-info-circle"></i>Basic Information</div>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label">Title *</label><input type="text" name="title" class="form-control" value="<%= property.title %>" required></div>
+              <div class="col-md-4">
+                <label class="form-label">Type *</label>
+                <select name="type" class="form-select" required>
+                  <% ['House','Apartment','Villa','Commercial Shop','Office','Plaza','Warehouse','Plot','Agricultural Land'].forEach(t => { %>
+                    <option value="<%= t %>" <%= property.type===t?'selected':'' %>><%= t %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Category *</label>
+                <select name="category" class="form-select" required>
+                  <% ['Residential','Commercial','Industrial','Agricultural'].forEach(c => { %>
+                    <option value="<%= c %>" <%= property.category===c?'selected':'' %>><%= c %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Status *</label>
+                <select name="status" class="form-select" required>
+                  <% ['available','reserved','sold','rented','under_construction','inactive'].forEach(s => { %>
+                    <option value="<%= s %>" <%= property.status===s?'selected':'' %>><%= s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option>
+                  <% }) %>
+                </select>
+              </div>
+              <div class="col-12"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="3"><%= property.description || '' %></textarea></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-map-marker-alt"></i>Location</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Country</label><input type="text" name="country" class="form-control" value="<%= property.country || 'Pakistan' %>"></div>
+              <div class="col-md-6"><label class="form-label">City *</label><input type="text" name="city" class="form-control" value="<%= property.city || '' %>" required></div>
+              <div class="col-md-6"><label class="form-label">Area</label><input type="text" name="area" class="form-control" value="<%= property.area || '' %>"></div>
+              <div class="col-md-6"><label class="form-label">Society</label><input type="text" name="society" class="form-control" value="<%= property.society || '' %>"></div>
+              <div class="col-md-4"><label class="form-label">Block</label><input type="text" name="block" class="form-control" value="<%= property.block || '' %>"></div>
+              <div class="col-md-8"><label class="form-label">Street Address</label><input type="text" name="street_address" class="form-control" value="<%= property.street_address || '' %>"></div>
+              <div class="col-12"><label class="form-label">Map URL</label><input type="url" name="map_url" class="form-control" value="<%= property.map_url || '' %>"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-ruler-combined"></i>Details</div>
+            <div class="row g-3">
+              <div class="col-md-3"><label class="form-label">Bedrooms</label><input type="number" name="bedrooms" class="form-control" value="<%= property.bedrooms %>"></div>
+              <div class="col-md-3"><label class="form-label">Bathrooms</label><input type="number" name="bathrooms" class="form-control" value="<%= property.bathrooms %>"></div>
+              <div class="col-md-3"><label class="form-label">Kitchen</label><input type="number" name="kitchen" class="form-control" value="<%= property.kitchen %>"></div>
+              <div class="col-md-3"><label class="form-label">Floors</label><input type="number" name="floors" class="form-control" value="<%= property.floors %>"></div>
+              <div class="col-md-4"><label class="form-label">Total Area *</label><input type="number" name="total_area" class="form-control" value="<%= property.total_area %>" step="0.01" required></div>
+              <div class="col-md-4"><label class="form-label">Area Unit</label><select name="area_unit" class="form-select"><% ['Marla','Kanal','Square Feet','Square Yards'].forEach(u => { %><option value="<%= u %>" <%= property.area_unit===u?'selected':'' %>><%= u %></option><% }) %></select></div>
+              <div class="col-md-4"><label class="form-label">Parking</label><input type="number" name="parking_spaces" class="form-control" value="<%= property.parking_spaces %>"></div>
+              <div class="col-md-4"><label class="form-label">Furnished</label><select name="furnished" class="form-select"><% ['unfurnished','furnished','semi-furnished'].forEach(f => { %><option value="<%= f %>" <%= property.furnished===f?'selected':'' %>><%= f %></option><% }) %></select></div>
+              <div class="col-md-4"><label class="form-label">Construction Year</label><input type="number" name="construction_year" class="form-control" value="<%= property.construction_year || '' %>"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-dollar-sign"></i>Pricing</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Sale Price (PKR)</label><input type="number" name="sale_price" class="form-control" value="<%= property.sale_price %>"></div>
+              <div class="col-md-6"><label class="form-label">Monthly Rent (PKR)</label><input type="number" name="monthly_rent" class="form-control" value="<%= property.monthly_rent %>"></div>
+              <div class="col-md-4"><label class="form-label">Security Deposit</label><input type="number" name="security_deposit" class="form-control" value="<%= property.security_deposit %>"></div>
+              <div class="col-md-4"><label class="form-label">Maintenance</label><input type="number" name="maintenance_charges" class="form-control" value="<%= property.maintenance_charges %>"></div>
+              <div class="col-md-4"><label class="form-label">Negotiable?</label><div class="form-check mt-2"><input class="form-check-input" type="checkbox" name="negotiable" value="1" <%= property.negotiable?'checked':'' %>><label class="form-check-label">Yes</label></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <!-- Current Images -->
+          <% if (images.length > 0) { %>
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-images"></i>Current Images</div>
+            <div class="img-gallery">
+              <% images.forEach(img => { %>
+              <div class="img-gallery-item" id="img-<%= img.id %>">
+                <img src="<%= img.image_path %>" alt="Property">
+                <div class="img-overlay">
+                  <button type="button" class="btn btn-sm btn-danger" data-img-delete="/properties/images/<%= img.id %>/delete">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+          <% } %>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-upload"></i>Add More Images</div>
+            <input type="file" name="images" class="form-control" multiple accept="image/*">
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-user-tie"></i>Owner & Agent</div>
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label">Owner Name</label><input type="text" name="owner_name" class="form-control" value="<%= property.owner_name || '' %>"></div>
+              <div class="col-12"><label class="form-label">Owner Phone</label><input type="tel" name="owner_phone" class="form-control" value="<%= property.owner_phone || '' %>"></div>
+              <div class="col-12">
+                <label class="form-label">Assigned Agent</label>
+                <select name="assigned_agent_id" class="form-select">
+                  <option value="">Select Agent</option>
+                  <% agents.forEach(a => { %><option value="<%= a.id %>" <%= property.assigned_agent_id==a.id?'selected':'' %>><%= a.name %></option><% }) %>
+                </select>
+              </div>
+              <div class="col-12"><label class="form-label">Video URL</label><input type="url" name="video_url" class="form-control" value="<%= property.video_url || '' %>"></div>
+              <div class="col-12">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" name="featured" id="featured" value="1" <%= property.featured?'checked':'' %>>
+                  <label class="form-check-label" for="featured"><i class="fas fa-star text-warning me-1"></i>Featured Property</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gold btn-lg"><i class="fas fa-save me-2"></i>Update Property</button>
+            <a href="/properties/<%= property.id %>" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

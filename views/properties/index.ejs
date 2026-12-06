@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Properties | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'properties', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Properties', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/properties">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3">
+            <input type="text" name="search" class="form-control" placeholder="Search title, city, ID..." value="<%= filters.search || '' %>">
+          </div>
+          <div class="col-md-2">
+            <select name="type" class="form-select">
+              <option value="">All Types</option>
+              <% ['House','Apartment','Villa','Commercial Shop','Office','Plaza','Warehouse','Plot','Agricultural Land'].forEach(t => { %>
+                <option value="<%= t %>" <%= filters.type === t ? 'selected' : '' %>><%= t %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select name="status" class="form-select">
+              <option value="">All Status</option>
+              <% ['available','reserved','sold','rented','under_construction','inactive'].forEach(s => { %>
+                <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <select name="category" class="form-select">
+              <option value="">All Categories</option>
+              <% ['Residential','Commercial','Industrial','Agricultural'].forEach(c => { %>
+                <option value="<%= c %>" <%= filters.category === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-2">
+            <input type="text" name="city" class="form-control" placeholder="City..." value="<%= filters.city || '' %>">
+          </div>
+          <div class="col-md-1">
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h4><i class="fas fa-home me-2 text-gold"></i>Properties</h4>
+        <small class="text-muted"><%= totalCount %> total properties</small>
+      </div>
+      <% if (user.role !== 'accountant') { %>
+      <a href="/properties/add" class="btn btn-gold"><i class="fas fa-plus me-2"></i>Add Property</a>
+      <% } %>
+    </div>
+
+    <!-- Properties Grid -->
+    <% if (properties.length === 0) { %>
+      <div class="empty-state card crm-card py-5">
+        <i class="fas fa-home"></i>
+        <h5>No Properties Found</h5>
+        <p>Try adjusting filters or add a new property.</p>
+        <a href="/properties/add" class="btn btn-gold mt-2"><i class="fas fa-plus me-2"></i>Add Property</a>
+      </div>
+    <% } else { %>
+    <div class="row g-3">
+      <% properties.forEach(p => { %>
+      <div class="col-sm-6 col-lg-4 col-xl-3">
+        <div class="property-card">
+          <div class="property-img">
+            <% if (p.primary_image) { %>
+              <img src="<%= p.primary_image %>" alt="<%= p.title %>">
+            <% } else { %>
+              <div class="property-img-placeholder"><i class="fas fa-home"></i></div>
+            <% } %>
+            <span class="property-status-badge status-<%= p.status %>"><%= p.status.replace(/_/g,' ') %></span>
+            <% if (p.featured) { %><span class="property-featured-badge"><i class="fas fa-star me-1"></i>Featured</span><% } %>
+          </div>
+          <div class="property-body">
+            <div class="property-title"><%= p.title %></div>
+            <div class="property-location"><i class="fas fa-map-marker-alt me-1 text-gold"></i><%= [p.area, p.city].filter(Boolean).join(', ') || 'Location N/A' %></div>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <% if (p.sale_price > 0) { %>
+                  <div class="property-price">PKR <%= (p.sale_price/1000000).toFixed(2) %>M</div>
+                  <small class="text-muted">Sale Price</small>
+                <% } else if (p.monthly_rent > 0) { %>
+                  <div class="property-price">PKR <%= Number(p.monthly_rent).toLocaleString() %>/mo</div>
+                  <small class="text-muted">Monthly Rent</small>
+                <% } else { %>
+                  <div class="text-muted">Price on request</div>
+                <% } %>
+              </div>
+              <span class="badge bg-soft-primary text-primary"><%= p.type %></span>
+            </div>
+            <div class="property-specs">
+              <% if (p.bedrooms > 0) { %><span class="property-spec"><i class="fas fa-bed"></i><%= p.bedrooms %></span><% } %>
+              <% if (p.bathrooms > 0) { %><span class="property-spec"><i class="fas fa-bath"></i><%= p.bathrooms %></span><% } %>
+              <% if (p.total_area > 0) { %><span class="property-spec"><i class="fas fa-ruler-combined"></i><%= p.total_area %> <%= p.area_unit %></span><% } %>
+            </div>
+          </div>
+          <div class="property-footer">
+            <a href="/properties/<%= p.id %>" class="btn btn-sm btn-outline-primary flex-fill"><i class="fas fa-eye me-1"></i>View</a>
+            <% if (user.role !== 'accountant') { %>
+            <a href="/properties/<%= p.id %>/edit" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
+            <% } %>
+            <% if (user.role === 'admin' || user.role === 'manager') { %>
+            <form action="/properties/<%= p.id %>/delete" method="POST" class="d-inline">
+              <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Delete this property?"><i class="fas fa-trash"></i></button>
+            </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+
+    <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+    <% } %>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <%- typeof extraCss !== 'undefined' ? extraCss : '' %>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i class="fas fa-building"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">PropCRM</span>
+        <span class="brand-sub">Real Estate Management</span>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-section-title">Main</span>
+        <a href="/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+          <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Properties</span>
+        <a href="/properties" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'properties' ? 'active' : '' %>">
+          <i class="fas fa-home"></i><span>All Properties</span>
+        </a>
+        <% if (user && (user.role === 'admin' || user.role === 'manager' || user.role === 'agent')) { %>
+        <a href="/properties/add" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'properties-add' ? 'active' : '' %>">
+          <i class="fas fa-plus-circle"></i><span>Add Property</span>
+        </a>
+        <% } %>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">CRM</span>
+        <a href="/clients" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'clients' ? 'active' : '' %>">
+          <i class="fas fa-users"></i><span>Clients</span>
+        </a>
+        <a href="/leads" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'leads' ? 'active' : '' %>">
+          <i class="fas fa-filter"></i><span>Leads</span>
+        </a>
+        <a href="/tasks" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'tasks' ? 'active' : '' %>">
+          <i class="fas fa-tasks"></i><span>Tasks & Follow-ups</span>
+        </a>
+        <a href="/appointments" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'appointments' ? 'active' : '' %>">
+          <i class="fas fa-calendar-alt"></i><span>Appointments</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-section-title">Transactions</span>
+        <a href="/deals" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'deals' ? 'active' : '' %>">
+          <i class="fas fa-handshake"></i><span>Sales & Deals</span>
+        </a>
+        <a href="/rentals" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'rentals' ? 'active' : '' %>">
+          <i class="fas fa-key"></i><span>Rentals</span>
+        </a>
+        <% if (user && (user.role === 'admin' || user.role === 'manager' || user.role === 'accountant')) { %>
+        <a href="/payments" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'payments' ? 'active' : '' %>">
+          <i class="fas fa-credit-card"></i><span>Payments</span>
+        </a>
+        <a href="/expenses" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'expenses' ? 'active' : '' %>">
+          <i class="fas fa-receipt"></i><span>Expenses</span>
+        </a>
+        <% } %>
+      </div>
+
+      <% if (user && (user.role === 'admin' || user.role === 'manager' || user.role === 'accountant')) { %>
+      <div class="nav-section">
+        <span class="nav-section-title">Analytics</span>
+        <a href="/reports" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'reports' ? 'active' : '' %>">
+          <i class="fas fa-chart-bar"></i><span>Reports</span>
+        </a>
+      </div>
+      <% } %>
+
+      <% if (user && (user.role === 'admin' || user.role === 'manager')) { %>
+      <div class="nav-section">
+        <span class="nav-section-title">Administration</span>
+        <a href="/users" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'users' ? 'active' : '' %>">
+          <i class="fas fa-user-cog"></i><span>User Management</span>
+        </a>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">
+          <% if (user && user.avatar) { %>
+            <img src="<%= user.avatar %>" alt="Avatar">
+          <% } else { %>
+            <i class="fas fa-user-circle"></i>
+          <% } %>
+        </div>
+        <div class="user-details">
+          <span class="user-name"><%= user ? user.name : 'User' %></span>
+          <span class="user-role badge"><%= user ? user.role : '' %></span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div id="mainContent" class="main-content">
+    <!-- Top Navbar -->
+    <nav class="topbar">
+      <div class="topbar-left">
+        <button id="sidebarToggle" class="btn btn-icon" onclick="toggleSidebar()">
+          <i class="fas fa-bars"></i>
+        </button>
+        <div class="breadcrumb-nav">
+          <span class="page-title"><%= title %></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-actions">
+          <a href="/tasks" class="btn btn-icon position-relative" title="Tasks">
+            <i class="fas fa-bell"></i>
+          </a>
+          <div class="dropdown">
+            <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown">
+              <div class="user-avatar-sm">
+                <i class="fas fa-user-circle"></i>
+              </div>
+              <span class="d-none d-md-inline"><%= user ? user.name : '' %></span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="/users/profile"><i class="fas fa-user me-2"></i>My Profile</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Page Content -->
+    <div class="page-content">
+      <!-- Flash Messages -->
+      <% if (locals.successMsg) { %>
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+          <i class="fas fa-check-circle me-2"></i><%= locals.successMsg %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      <% } %>
+      <% if (locals.errorMsg) { %>
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+          <i class="fas fa-exclamation-circle me-2"></i><%= locals.errorMsg %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      <% } %>
+      <% if (locals.infoMsg) { %>
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+          <i class="fas fa-info-circle me-2"></i><%= locals.infoMsg %>
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      <% } %>
+
+      <%- body %>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="/js/main.js"></script>
+  <%- typeof extraJs !== 'undefined' ? extraJs : '' %>
+</body>
+</html>

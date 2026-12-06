@@ -1,0 +1,92 @@
+<nav id="sidebar" class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon"><i class="fas fa-building"></i></div>
+    <div class="brand-text">
+      <span class="brand-name">PropCRM</span>
+      <span class="brand-sub">Real Estate System</span>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section">
+      <span class="nav-section-title">Main</span>
+      <a href="/dashboard" class="nav-item <%= activePage === 'dashboard' ? 'active' : '' %>">
+        <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Properties</span>
+      <a href="/properties" class="nav-item <%= activePage === 'properties' ? 'active' : '' %>">
+        <i class="fas fa-home"></i><span>All Properties</span>
+      </a>
+      <% if (user && (user.role === 'admin' || user.role === 'manager' || user.role === 'agent')) { %>
+      <a href="/properties/add" class="nav-item <%= activePage === 'properties-add' ? 'active' : '' %>">
+        <i class="fas fa-plus-circle"></i><span>Add Property</span>
+      </a>
+      <% } %>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">CRM</span>
+      <a href="/clients" class="nav-item <%= activePage === 'clients' ? 'active' : '' %>">
+        <i class="fas fa-users"></i><span>Clients</span>
+      </a>
+      <a href="/leads" class="nav-item <%= activePage === 'leads' ? 'active' : '' %>">
+        <i class="fas fa-filter"></i><span>Leads</span>
+      </a>
+      <a href="/tasks" class="nav-item <%= activePage === 'tasks' ? 'active' : '' %>">
+        <i class="fas fa-tasks"></i><span>Tasks & Follow-ups</span>
+      </a>
+      <a href="/appointments" class="nav-item <%= activePage === 'appointments' ? 'active' : '' %>">
+        <i class="fas fa-calendar-alt"></i><span>Appointments</span>
+      </a>
+    </div>
+
+    <div class="nav-section">
+      <span class="nav-section-title">Transactions</span>
+      <a href="/deals" class="nav-item <%= activePage === 'deals' ? 'active' : '' %>">
+        <i class="fas fa-handshake"></i><span>Sales & Deals</span>
+      </a>
+      <a href="/rentals" class="nav-item <%= activePage === 'rentals' ? 'active' : '' %>">
+        <i class="fas fa-key"></i><span>Rentals</span>
+      </a>
+      <% if (user && (user.role === 'admin' || user.role === 'manager' || user.role === 'accountant')) { %>
+      <a href="/payments" class="nav-item <%= activePage === 'payments' ? 'active' : '' %>">
+        <i class="fas fa-credit-card"></i><span>Payments</span>
+      </a>
+      <a href="/expenses" class="nav-item <%= activePage === 'expenses' ? 'active' : '' %>">
+        <i class="fas fa-receipt"></i><span>Expenses</span>
+      </a>
+      <% } %>
+    </div>
+
+    <% if (user && (user.role === 'admin' || user.role === 'manager' || user.role === 'accountant')) { %>
+    <div class="nav-section">
+      <span class="nav-section-title">Analytics</span>
+      <a href="/reports" class="nav-item <%= activePage === 'reports' ? 'active' : '' %>">
+        <i class="fas fa-chart-bar"></i><span>Reports</span>
+      </a>
+    </div>
+    <% } %>
+
+    <% if (user && (user.role === 'admin' || user.role === 'manager')) { %>
+    <div class="nav-section">
+      <span class="nav-section-title">Administration</span>
+      <a href="/users" class="nav-item <%= activePage === 'users' ? 'active' : '' %>">
+        <i class="fas fa-user-cog"></i><span>User Management</span>
+      </a>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar-icon"><i class="fas fa-user-circle"></i></div>
+      <div class="user-details">
+        <span class="user-name"><%= user ? user.name : '' %></span>
+        <span class="user-role-badge"><%= user ? user.role : '' %></span>
+      </div>
+    </div>
+  </div>
+</nav>

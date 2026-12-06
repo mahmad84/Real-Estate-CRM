@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expenses | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'expenses', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Expenses', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card"><div class="stat-icon bg-danger-soft"><i class="fas fa-receipt text-danger"></i></div><div class="stat-value text-danger">PKR <%= (totalAmount/1000).toFixed(0) %>K</div><div class="stat-label">Total Expenses</div></div>
+      </div>
+      <% byCategory.slice(0,3).forEach(cat => { %>
+      <div class="col-md-3">
+        <div class="stat-card"><div class="stat-value">PKR <%= (cat.total/1000).toFixed(0) %>K</div><div class="stat-label"><%= cat.category %> (<%= cat.count %>)</div></div>
+      </div>
+      <% }) %>
+    </div>
+
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/expenses">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3"><select name="category" class="form-select"><option value="">All Categories</option><% ['Office Rent','Utilities','Marketing','Salaries','Travel','Maintenance','Legal','Other'].forEach(c => { %><option value="<%= c %>" <%= filters.category===c?'selected':'' %>><%= c %></option><% }) %></select></div>
+          <div class="col-md-2"><input type="date" name="from_date" class="form-control" value="<%= filters.from_date||'' %>"></div>
+          <div class="col-md-2"><input type="date" name="to_date" class="form-control" value="<%= filters.to_date||'' %>"></div>
+          <div class="col-md-1"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button></div>
+          <div class="col-md-1"><a href="/expenses" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-header">
+      <div><h4><i class="fas fa-receipt me-2 text-gold"></i>Expenses</h4><small class="text-muted"><%= totalCount %> records</small></div>
+      <button class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#addExpenseModal"><i class="fas fa-plus me-2"></i>Add Expense</button>
+    </div>
+
+    <div class="card crm-card">
+      <div class="card-body p-0">
+        <% if (expenses.length === 0) { %>
+          <div class="empty-state py-5"><i class="fas fa-receipt"></i><h5>No Expenses Found</h5></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Expense ID</th><th>Title</th><th>Category</th><th>Amount</th><th>Paid To</th><th>Method</th><th>Date</th><th>Recorded By</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% expenses.forEach(e => { %>
+              <tr>
+                <td><code class="text-primary"><%= e.expense_id %></code></td>
+                <td class="fw-semibold"><%= e.title %></td>
+                <td><span class="badge bg-soft-primary text-primary"><%= e.category %></span></td>
+                <td class="fw-bold text-danger">PKR <%= Number(e.amount).toLocaleString() %></td>
+                <td><%= e.paid_to||'-' %></td>
+                <td><%= e.payment_method||'-' %></td>
+                <td><%= e.expense_date %></td>
+                <td><small><%= e.created_by_name||'-' %></small></td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <button class="btn btn-xs btn-outline-secondary" onclick="editExpense(<%= JSON.stringify(e).replace(/'/g,'&#39;') %>)"><i class="fas fa-edit"></i></button>
+                    <form action="/expenses/<%= e.id %>/delete" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-danger" data-confirm="Delete this expense?"><i class="fas fa-trash"></i></button></form>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal fade" id="addExpenseModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-receipt me-2"></i>Add Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form action="/expenses/add" method="POST">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Title *</label><input type="text" name="title" class="form-control" required placeholder="Expense description"></div>
+            <div class="col-md-4"><label class="form-label">Category *</label><select name="category" class="form-select" required><% ['Office Rent','Utilities','Marketing','Salaries','Travel','Maintenance','Legal','Other'].forEach(c => { %><option value="<%= c %>"><%= c %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Amount (PKR) *</label><input type="number" name="amount" class="form-control" required placeholder="0" step="100"></div>
+            <div class="col-md-6"><label class="form-label">Date *</label><input type="date" name="expense_date" class="form-control" required value="<%= new Date().toISOString().split('T')[0] %>"></div>
+            <div class="col-md-6"><label class="form-label">Paid To</label><input type="text" name="paid_to" class="form-control" placeholder="Vendor / Person name"></div>
+            <div class="col-md-6"><label class="form-label">Payment Method</label><select name="payment_method" class="form-select"><% ['Cash','Bank Transfer','JazzCash','EasyPaisa','Cheque','Other'].forEach(m => { %><option value="<%= m %>"><%= m %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Reference</label><input type="text" name="reference" class="form-control" placeholder="Receipt / Reference no."></div>
+            <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-gold"><i class="fas fa-save me-2"></i>Add Expense</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Expense Modal -->
+<div class="modal fade" id="editExpenseModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Expense</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="editExpenseForm" method="POST">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Title *</label><input type="text" name="title" id="ee_title" class="form-control" required></div>
+            <div class="col-md-4"><label class="form-label">Category</label><select name="category" id="ee_cat" class="form-select"><% ['Office Rent','Utilities','Marketing','Salaries','Travel','Maintenance','Legal','Other'].forEach(c => { %><option value="<%= c %>"><%= c %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Amount (PKR)</label><input type="number" name="amount" id="ee_amt" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="expense_date" id="ee_date" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Paid To</label><input type="text" name="paid_to" id="ee_paid" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Method</label><select name="payment_method" id="ee_method" class="form-select"><% ['Cash','Bank Transfer','JazzCash','EasyPaisa','Cheque','Other'].forEach(m => { %><option value="<%= m %>"><%= m %></option><% }) %></select></div>
+            <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" id="ee_notes" class="form-control" rows="2"></textarea></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-gold"><i class="fas fa-save me-2"></i>Update</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+<script>
+function editExpense(e) {
+  document.getElementById('editExpenseForm').action = `/expenses/${e.id}/edit`;
+  document.getElementById('ee_title').value = e.title||'';
+  document.getElementById('ee_cat').value = e.category||'';
+  document.getElementById('ee_amt').value = e.amount||'';
+  document.getElementById('ee_date').value = e.expense_date||'';
+  document.getElementById('ee_paid').value = e.paid_to||'';
+  document.getElementById('ee_method').value = e.payment_method||'Cash';
+  document.getElementById('ee_notes').value = e.notes||'';
+  new bootstrap.Modal(document.getElementById('editExpenseModal')).show();
+}
+</script>
+</body>
+</html>

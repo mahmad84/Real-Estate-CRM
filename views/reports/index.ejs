@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'reports', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Reports & Analytics', user }) %>
+  <div class="page-content">
+
+    <!-- Financial Summary -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card bg-gradient-green">
+          <div class="stat-value text-white">PKR <%= (summary.totalRevenue/1000000).toFixed(2) %>M</div>
+          <div class="stat-label text-white-muted">Total Revenue</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card bg-gradient-gold">
+          <div class="stat-value text-white">PKR <%= (totalSales.total/1000000).toFixed(2) %>M</div>
+          <div class="stat-label text-white-muted">Sales Revenue (<%= totalSales.count %> deals)</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card bg-gradient-blue">
+          <div class="stat-value text-white">PKR <%= (summary.totalRental/1000).toFixed(0) %>K</div>
+          <div class="stat-label text-white-muted">Rental Income</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-danger-soft"><i class="fas fa-minus-circle text-danger"></i></div>
+          <div class="stat-value text-danger">PKR <%= (summary.totalExpenses/1000).toFixed(0) %>K</div>
+          <div class="stat-label">Total Expenses</div>
+          <div class="stat-footer">Net Profit: <span class="<%= summary.netProfit >= 0 ? 'text-success' : 'text-danger' %> fw-bold">PKR <%= (summary.netProfit/1000000).toFixed(2) %>M</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Revenue vs Expenses Chart -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-8">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header"><h6 class="mb-0"><i class="fas fa-chart-line me-2"></i>Revenue vs Expenses (Last 12 Months)</h6></div>
+          <div class="card-body"><canvas id="revExpChart" height="100"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header"><h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Expenses by Category</h6></div>
+          <div class="card-body"><canvas id="expCatChart" height="200"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agent Performance -->
+    <div class="card crm-card mb-4">
+      <div class="card-header crm-card-header"><h6 class="mb-0"><i class="fas fa-user-tie me-2"></i>Agent Performance</h6></div>
+      <div class="card-body p-0">
+        <% if (agentPerformance.length === 0) { %>
+          <div class="empty-state py-4"><i class="fas fa-users"></i><p>No agent data available</p></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Agent</th><th>Total Deals</th><th>Sales Value</th><th>Commission</th><th>Leads</th><th>Clients</th><th>Performance</th></tr></thead>
+            <tbody>
+              <% const maxSales = Math.max(...agentPerformance.map(a=>a.sales_value), 1); %>
+              <% agentPerformance.forEach(a => { %>
+              <tr>
+                <td class="fw-bold"><%= a.name %></td>
+                <td><%= a.total_deals %></td>
+                <td class="fw-bold text-success">PKR <%= (a.sales_value/1000000).toFixed(2) %>M</td>
+                <td class="text-gold fw-bold">PKR <%= Number(a.commission).toLocaleString() %></td>
+                <td><%= a.total_leads %></td>
+                <td><%= a.total_clients %></td>
+                <td style="width:150px">
+                  <div class="progress" style="height:8px">
+                    <div class="progress-bar bg-primary" style="width:<%= (a.sales_value/maxSales*100).toFixed(0) %>%"></div>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <!-- Property Status -->
+      <div class="col-lg-4">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header"><h6 class="mb-0"><i class="fas fa-home me-2"></i>Property Status</h6></div>
+          <div class="card-body">
+            <canvas id="propStatusChart" height="200"></canvas>
+            <div class="mt-3">
+              <% propStatus.forEach(p => { %>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge status-<%= p.status %>"><%= p.status.replace(/_/g,' ') %></span>
+                <span class="fw-bold"><%= p.count %></span>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lead Stats -->
+      <div class="col-lg-4">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header"><h6 class="mb-0"><i class="fas fa-filter me-2"></i>Lead Conversion</h6></div>
+          <div class="card-body">
+            <canvas id="leadStatsChart" height="200"></canvas>
+            <div class="mt-3">
+              <% leadStats.forEach(l => { %>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge status-<%= l.status %>"><%= l.status.replace(/_/g,' ') %></span>
+                <span class="fw-bold"><%= l.count %></span>
+              </div>
+              <% }) %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Properties -->
+      <div class="col-lg-4">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header"><h6 class="mb-0"><i class="fas fa-trophy me-2"></i>Top Sales</h6></div>
+          <div class="card-body p-0">
+            <% if (topProperties.length === 0) { %>
+              <div class="empty-state py-4"><i class="fas fa-trophy"></i><p>No completed sales</p></div>
+            <% } else { %>
+            <div class="list-group list-group-flush">
+              <% topProperties.slice(0,5).forEach((p,i) => { %>
+              <div class="list-group-item">
+                <div class="d-flex align-items-start gap-2">
+                  <span class="badge bg-gold text-dark rounded-pill"><%= i+1 %></span>
+                  <div class="flex-fill">
+                    <div class="fw-semibold small"><%= p.title %></div>
+                    <small class="text-muted"><%= p.city %></small>
+                  </div>
+                  <div class="text-end">
+                    <div class="fw-bold text-success small">PKR <%= (p.negotiated_price/1000000).toFixed(1) %>M</div>
+                  </div>
+                </div>
+              </div>
+              <% }) %>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/js/main.js"></script>
+<script>
+const monthlyRevData = <%- chartData.monthlyRevenue %>;
+const monthlyExpData = <%- chartData.monthlyExpenses %>;
+const propStatusData = <%- chartData.propStatus %>;
+const leadStatsData = <%- chartData.leadStats %>;
+const expCatData = <%- chartData.expensesByCategory %>;
+
+const COLORS = ['#0a2463','#c8a96e','#1e88e5','#43a047','#e53935','#8e24aa','#fb8c00','#00acc1'];
+
+// Revenue vs Expenses
+const revCtx = document.getElementById('revExpChart');
+if (revCtx) {
+  const labels = [...new Set([...monthlyRevData.map(d=>d.month), ...monthlyExpData.map(d=>d.month)])].sort();
+  new Chart(revCtx, {
+    type: 'line',
+    data: {
+      labels: labels.map(l => { const [y,m] = l.split('-'); return new Date(y,m-1).toLocaleString('default',{month:'short',year:'2-digit'}); }),
+      datasets: [
+        { label:'Revenue', data: labels.map(l=>{ const d=monthlyRevData.find(x=>x.month===l); return d?d.revenue:0; }), borderColor:'#0a2463', backgroundColor:'rgba(10,36,99,0.1)', tension:0.4, fill:true },
+        { label:'Expenses', data: labels.map(l=>{ const d=monthlyExpData.find(x=>x.month===l); return d?d.expenses:0; }), borderColor:'#c8a96e', backgroundColor:'rgba(200,169,110,0.1)', tension:0.4, fill:true }
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{position:'top'} }, scales:{ y:{beginAtZero:true} } }
+  });
+}
+
+// Property Status
+const psCtx = document.getElementById('propStatusChart');
+if (psCtx && propStatusData.length > 0) {
+  new Chart(psCtx, { type:'doughnut', data:{ labels:propStatusData.map(d=>d.status), datasets:[{ data:propStatusData.map(d=>d.count), backgroundColor:COLORS }] }, options:{ responsive:true, plugins:{legend:{position:'bottom'}} } });
+}
+
+// Lead Stats
+const lsCtx = document.getElementById('leadStatsChart');
+if (lsCtx && leadStatsData.length > 0) {
+  new Chart(lsCtx, { type:'bar', data:{ labels:leadStatsData.map(d=>d.status.replace(/_/g,' ')), datasets:[{ data:leadStatsData.map(d=>d.count), backgroundColor:COLORS.slice(0,leadStatsData.length), borderRadius:4 }] }, options:{ responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true}} } });
+}
+
+// Expense by Category
+const ecCtx = document.getElementById('expCatChart');
+if (ecCtx && expCatData.length > 0) {
+  new Chart(ecCtx, { type:'pie', data:{ labels:expCatData.map(d=>d.category), datasets:[{ data:expCatData.map(d=>d.total), backgroundColor:COLORS }] }, options:{ responsive:true, plugins:{legend:{position:'bottom'}} } });
+}
+</script>
+</body>
+</html>

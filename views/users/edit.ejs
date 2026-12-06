@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit User | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'users', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Edit User', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-user-edit me-2 text-gold"></i>Edit: <%= targetUser.name %></h4>
+      <a href="/users" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="form-section">
+          <div class="form-section-title"><i class="fas fa-user"></i>User Information</div>
+          <form action="/users/<%= targetUser.id %>/edit" method="POST">
+            <div class="row g-3">
+              <div class="col-12"><label class="form-label">Full Name *</label><input type="text" name="name" class="form-control" value="<%= targetUser.name %>" required></div>
+              <div class="col-md-6"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" value="<%= targetUser.email %>" required></div>
+              <div class="col-md-6"><label class="form-label">Username *</label><input type="text" name="username" class="form-control" value="<%= targetUser.username %>" required></div>
+              <div class="col-md-6"><label class="form-label">New Password <small class="text-muted">(leave blank to keep)</small></label><input type="password" name="password" class="form-control" placeholder="New password" minlength="6"></div>
+              <div class="col-md-6"><label class="form-label">Phone</label><input type="tel" name="phone" class="form-control" value="<%= targetUser.phone||'' %>"></div>
+              <div class="col-md-6"><label class="form-label">Role *</label><select name="role" class="form-select" required><% ['admin','manager','agent','accountant'].forEach(r => { %><option value="<%= r %>" <%= targetUser.role===r?'selected':'' %>><%= r.charAt(0).toUpperCase()+r.slice(1) %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Status</label><select name="status" class="form-select"><option value="active" <%= targetUser.status==='active'?'selected':'' %>>Active</option><option value="inactive" <%= targetUser.status==='inactive'?'selected':'' %>>Inactive</option></select></div>
+              <div class="col-12 mt-3"><button type="submit" class="btn btn-gold btn-lg w-100"><i class="fas fa-save me-2"></i>Update User</button></div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

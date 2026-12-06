@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'payments', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Payment ' + payment.payment_id, user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-credit-card me-2 text-gold"></i>Payment: <%= payment.payment_id %></h4>
+      <a href="/payments" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+    </div>
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-receipt"></i>Payment Receipt</div>
+          <div class="detail-row"><span class="detail-label">Payment ID</span><span class="detail-value fw-bold"><code><%= payment.payment_id %></code></span></div>
+          <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value"><span class="badge bg-soft-primary text-primary"><%= payment.payment_type.replace(/_/g,' ') %></span></span></div>
+          <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value fw-bold text-success" style="font-size:1.2rem">PKR <%= Number(payment.amount).toLocaleString() %></span></div>
+          <div class="detail-row"><span class="detail-label">Method</span><span class="detail-value"><%= payment.payment_method %></span></div>
+          <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value"><%= payment.payment_date %></span></div>
+          <div class="detail-row"><span class="detail-label">Payer</span><span class="detail-value"><%= payment.payer_name||payment.client_name||'-' %></span></div>
+          <div class="detail-row"><span class="detail-label">Reference</span><span class="detail-value"><%= payment.reference_number||'-' %></span></div>
+          <% if (payment.deal_id) { %><div class="detail-row"><span class="detail-label">Deal</span><span class="detail-value"><a href="/deals/<%= payment.related_deal_id %>"><%= payment.deal_id %></a></span></div><% } %>
+          <% if (payment.rental_id) { %><div class="detail-row"><span class="detail-label">Rental</span><span class="detail-value"><a href="/rentals/<%= payment.related_rental_id %>"><%= payment.rental_id %></a></span></div><% } %>
+          <div class="detail-row"><span class="detail-label">Recorded By</span><span class="detail-value"><%= payment.created_by_name||'-' %></span></div>
+          <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="badge bg-success"><%= payment.status %></span></span></div>
+          <% if (payment.notes) { %><div class="detail-row"><span class="detail-label">Notes</span><span class="detail-value"><%= payment.notes %></span></div><% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

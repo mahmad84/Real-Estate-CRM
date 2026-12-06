@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Deal | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'deals', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'New Deal', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-handshake me-2 text-gold"></i>Create New Deal</h4>
+      <a href="/deals" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <form action="/deals/add" method="POST">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-home"></i>Property & Parties</div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Property *</label>
+                <select name="property_id" id="property_id" class="form-select" required
+                  data-prices="<%= JSON.stringify(Object.fromEntries(properties.map(p=>[p.id,p.sale_price]))) %>">
+                  <option value="">Select Property</option>
+                  <% properties.forEach(p => { %><option value="<%= p.id %>"><%= p.title %></option><% }) %>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Buyer</label>
+                <select name="buyer_id" class="form-select">
+                  <option value="">Select Buyer</option>
+                  <% clients.forEach(c => { %><option value="<%= c.id %>"><%= c.full_name %></option><% }) %>
+                </select>
+              </div>
+              <div class="col-md-6"><label class="form-label">Seller Name</label><input type="text" name="seller_name" class="form-control" placeholder="Seller / Owner name"></div>
+              <div class="col-md-6"><label class="form-label">Seller Phone</label><input type="tel" name="seller_phone" class="form-control" placeholder="03xxxxxxxxx"></div>
+              <div class="col-md-6">
+                <label class="form-label">Assigned Agent</label>
+                <select name="assigned_agent_id" class="form-select">
+                  <% agents.forEach(a => { %><option value="<%= a.id %>" <%= user.role==='agent'&&user.id==a.id?'selected':'' %>><%= a.name %></option><% }) %>
+                </select>
+              </div>
+              <div class="col-md-6"><label class="form-label">Deal Date</label><input type="date" name="deal_date" class="form-control" value="<%= new Date().toISOString().split('T')[0] %>"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-dollar-sign"></i>Financial Details</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Listed Sale Price (PKR)</label><input type="number" name="sale_price" id="sale_price" class="form-control" placeholder="0" oninput="calcDealRemaining()"></div>
+              <div class="col-md-6"><label class="form-label">Negotiated Price (PKR)</label><input type="number" name="negotiated_price" id="negotiated_price" class="form-control" placeholder="0" oninput="calcDealRemaining()"></div>
+              <div class="col-md-6"><label class="form-label">Booking Amount (PKR)</label><input type="number" name="booking_amount" id="booking_amount" class="form-control" placeholder="0" oninput="calcDealRemaining()"></div>
+              <div class="col-md-6">
+                <label class="form-label">Remaining Amount</label>
+                <div class="form-control bg-light fw-bold text-danger" id="remaining_display">PKR 0</div>
+              </div>
+              <div class="col-md-6"><label class="form-label">Commission (PKR)</label><input type="number" name="commission" class="form-control" placeholder="0" step="1000"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-cog"></i>Status</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Deal Status</label><select name="status" class="form-select"><% ['pending','negotiation','booked','completed','cancelled'].forEach(s => { %><option value="<%= s %>"><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Payment Status</label><select name="payment_status" class="form-select"><option value="pending">Pending</option><option value="partial">Partial</option><option value="completed">Completed</option></select></div>
+              <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Deal notes..."></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-info-circle"></i>Summary</div>
+            <div class="detail-row"><span class="detail-label">Listed Price</span><span class="detail-value fw-bold" id="sum_sale">PKR 0</span></div>
+            <div class="detail-row"><span class="detail-label">Negotiated</span><span class="detail-value fw-bold text-primary" id="sum_neg">PKR 0</span></div>
+            <div class="detail-row"><span class="detail-label">Booking</span><span class="detail-value fw-bold text-success" id="sum_book">PKR 0</span></div>
+            <div class="detail-row"><span class="detail-label">Remaining</span><span class="detail-value fw-bold text-danger" id="sum_rem">PKR 0</span></div>
+          </div>
+          <div class="d-grid gap-2 mt-3">
+            <button type="submit" class="btn btn-gold btn-lg"><i class="fas fa-save me-2"></i>Create Deal</button>
+            <a href="/deals" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+<script>
+function calcDealRemaining() {
+  const sale = parseFloat(document.getElementById('sale_price')?.value) || 0;
+  const neg = parseFloat(document.getElementById('negotiated_price')?.value) || sale;
+  const book = parseFloat(document.getElementById('booking_amount')?.value) || 0;
+  const rem = Math.max(0, neg - book);
+  const fmt = n => 'PKR ' + n.toLocaleString();
+  document.getElementById('remaining_display').textContent = fmt(rem);
+  document.getElementById('sum_sale').textContent = fmt(sale);
+  document.getElementById('sum_neg').textContent = fmt(neg);
+  document.getElementById('sum_book').textContent = fmt(book);
+  document.getElementById('sum_rem').textContent = fmt(rem);
+}
+</script>
+</body>
+</html>

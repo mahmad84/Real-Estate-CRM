@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/sidebar', { activePage: 'dashboard', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('partials/topbar', { title: 'Dashboard', user }) %>
+  <div class="page-content">
+    <%- include('partials/alerts') %>
+
+    <!-- Welcome Bar -->
+    <div class="welcome-bar mb-4">
+      <div>
+        <h4 class="mb-0">Good <%= new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening' %>, <%= user.name.split(' ')[0] %>! 👋</h4>
+        <p class="text-muted mb-0">Here's what's happening with your business today.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="/properties/add" class="btn btn-gold"><i class="fas fa-plus me-2"></i>Add Property</a>
+        <a href="/clients/add" class="btn btn-outline-secondary"><i class="fas fa-user-plus me-2"></i>Add Client</a>
+      </div>
+    </div>
+
+    <!-- Stats Row 1 -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-primary-soft"><i class="fas fa-home text-primary"></i></div>
+          <div class="stat-info">
+            <div class="stat-value"><%= stats.totalProperties %></div>
+            <div class="stat-label">Total Properties</div>
+          </div>
+          <div class="stat-footer"><a href="/properties">View All <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-success-soft"><i class="fas fa-check-circle text-success"></i></div>
+          <div class="stat-info">
+            <div class="stat-value text-success"><%= stats.availableProperties %></div>
+            <div class="stat-label">Available</div>
+          </div>
+          <div class="stat-footer"><a href="/properties?status=available">View <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-danger-soft"><i class="fas fa-tag text-danger"></i></div>
+          <div class="stat-info">
+            <div class="stat-value text-danger"><%= stats.soldProperties %></div>
+            <div class="stat-label">Sold</div>
+          </div>
+          <div class="stat-footer"><a href="/properties?status=sold">View <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-warning-soft"><i class="fas fa-key text-warning"></i></div>
+          <div class="stat-info">
+            <div class="stat-value text-warning"><%= stats.rentedProperties %></div>
+            <div class="stat-label">Rented</div>
+          </div>
+          <div class="stat-footer"><a href="/properties?status=rented">View <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row 2 -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-info-soft"><i class="fas fa-users text-info"></i></div>
+          <div class="stat-info">
+            <div class="stat-value"><%= stats.totalClients %></div>
+            <div class="stat-label">Total Clients</div>
+          </div>
+          <div class="stat-footer"><a href="/clients">View All <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-purple-soft"><i class="fas fa-filter" style="color:#8b5cf6"></i></div>
+          <div class="stat-info">
+            <div class="stat-value"><%= stats.totalLeads %></div>
+            <div class="stat-label">Total Leads</div>
+          </div>
+          <div class="stat-footer">
+            <span class="text-success"><%= stats.newLeads %> new</span> · 
+            <span class="text-primary"><%= stats.convertedLeads %> converted</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-gold-soft"><i class="fas fa-user-tie" style="color:#c8a96e"></i></div>
+          <div class="stat-info">
+            <div class="stat-value"><%= stats.totalAgents %></div>
+            <div class="stat-label">Active Agents</div>
+          </div>
+          <div class="stat-footer"><a href="/users">Manage <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-icon bg-danger-soft"><i class="fas fa-clock text-danger"></i></div>
+          <div class="stat-info">
+            <div class="stat-value text-danger">PKR <%= (stats.pendingPayments/1000000).toFixed(1) %>M</div>
+            <div class="stat-label">Pending Payments</div>
+          </div>
+          <div class="stat-footer"><a href="/deals">View Deals <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Row 3 - Financial -->
+    <% if (user.role === 'admin' || user.role === 'manager' || user.role === 'accountant') { %>
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="stat-card stat-card-lg bg-gradient-green">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value text-white">PKR <%= (stats.totalSales/1000000).toFixed(2) %>M</div>
+              <div class="stat-label text-white-muted">Total Sales Revenue</div>
+            </div>
+            <i class="fas fa-chart-line text-white" style="font-size:2.5rem;opacity:0.3"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card stat-card-lg bg-gradient-blue">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value text-white">PKR <%= (stats.totalRentalIncome/1000).toFixed(0) %>K</div>
+              <div class="stat-label text-white-muted">Total Rental Income</div>
+            </div>
+            <i class="fas fa-key text-white" style="font-size:2.5rem;opacity:0.3"></i>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="stat-card stat-card-lg bg-gradient-gold">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="stat-value text-white">PKR <%= (stats.totalRevenue/1000000).toFixed(2) %>M</div>
+              <div class="stat-label text-white-muted">Total Revenue</div>
+            </div>
+            <i class="fas fa-dollar-sign text-white" style="font-size:2.5rem;opacity:0.3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Charts Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-8">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header">
+            <h6 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Monthly Sales & Rental Income</h6>
+          </div>
+          <div class="card-body">
+            <canvas id="salesChart" height="100"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header">
+            <h6 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Property Types</h6>
+          </div>
+          <div class="card-body">
+            <canvas id="propTypesChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header">
+            <h6 class="mb-0"><i class="fas fa-chart-doughnut me-2"></i>Lead Sources</h6>
+          </div>
+          <div class="card-body">
+            <canvas id="leadSourceChart" height="150"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="fas fa-calendar-check me-2"></i>Today's Appointments</h6>
+            <a href="/appointments" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          <div class="card-body p-0">
+            <% if (upcomingAppointments.length === 0) { %>
+              <div class="empty-state py-4">
+                <i class="fas fa-calendar-times"></i>
+                <p>No upcoming appointments</p>
+              </div>
+            <% } else { %>
+              <div class="list-group list-group-flush">
+                <% upcomingAppointments.forEach(appt => { %>
+                  <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <div class="fw-semibold"><%= appt.client_name || 'Unknown Client' %></div>
+                        <small class="text-muted"><%= appt.property_title || 'No Property' %></small>
+                      </div>
+                      <div class="text-end">
+                        <div class="text-primary fw-semibold"><%= appt.appointment_time %></div>
+                        <small class="text-muted"><%= appt.appointment_date %></small>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Data Row -->
+    <div class="row g-3 mb-4">
+      <!-- Recent Clients -->
+      <div class="col-lg-6">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="fas fa-users me-2"></i>Recent Clients</h6>
+            <a href="/clients" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          <div class="card-body p-0">
+            <% if (recentClients.length === 0) { %>
+              <div class="empty-state py-4"><i class="fas fa-users-slash"></i><p>No clients yet</p></div>
+            <% } else { %>
+              <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                  <thead><tr><th>Name</th><th>Type</th><th>Phone</th><th>Agent</th></tr></thead>
+                  <tbody>
+                    <% recentClients.forEach(c => { %>
+                      <tr>
+                        <td><a href="/clients/<%= c.id %>" class="text-decoration-none fw-semibold"><%= c.full_name %></a></td>
+                        <td><span class="badge bg-soft-primary text-primary"><%= c.client_type %></span></td>
+                        <td><%= c.phone %></td>
+                        <td><small><%= c.agent_name || '-' %></small></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Follow-ups -->
+      <div class="col-lg-6">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="fas fa-tasks me-2"></i>Pending Follow-ups</h6>
+            <a href="/tasks" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          <div class="card-body p-0">
+            <% if (pendingFollowups.length === 0) { %>
+              <div class="empty-state py-4"><i class="fas fa-check-circle"></i><p>No pending tasks</p></div>
+            <% } else { %>
+              <div class="list-group list-group-flush">
+                <% pendingFollowups.forEach(task => { %>
+                  <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-start">
+                      <div>
+                        <div class="fw-semibold"><%= task.title %></div>
+                        <small class="text-muted">
+                          <% if (task.client_name) { %><i class="fas fa-user me-1"></i><%= task.client_name %><% } %>
+                          <% if (task.lead_name) { %><i class="fas fa-filter me-1"></i><%= task.lead_name %><% } %>
+                        </small>
+                      </div>
+                      <div class="text-end">
+                        <span class="badge bg-<%= task.priority === 'urgent' ? 'danger' : task.priority === 'high' ? 'warning' : 'secondary' %>"><%= task.priority %></span>
+                        <% if (task.due_date) { %>
+                          <div><small class="text-muted"><%= task.due_date.split('T')[0] %></small></div>
+                        <% } %>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Expiring Leases & Recent Transactions -->
+    <div class="row g-3 mb-4">
+      <div class="col-lg-6">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Expiring Leases (30 days)</h6>
+            <a href="/rentals" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          <div class="card-body p-0">
+            <% if (expiringLeases.length === 0) { %>
+              <div class="empty-state py-4"><i class="fas fa-thumbs-up"></i><p>No leases expiring soon</p></div>
+            <% } else { %>
+              <div class="list-group list-group-flush">
+                <% expiringLeases.forEach(l => { %>
+                  <div class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                      <div>
+                        <div class="fw-semibold"><%= l.property_title || 'Unknown Property' %></div>
+                        <small class="text-muted">Tenant: <%= l.tenant_name || '-' %></small>
+                      </div>
+                      <div class="text-end">
+                        <span class="badge bg-warning text-dark">Expires: <%= l.lease_end_date %></span>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card crm-card">
+          <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+            <h6 class="mb-0"><i class="fas fa-receipt me-2"></i>Recent Transactions</h6>
+            <a href="/payments" class="btn btn-sm btn-outline-primary">View All</a>
+          </div>
+          <div class="card-body p-0">
+            <% if (recentTransactions.length === 0) { %>
+              <div class="empty-state py-4"><i class="fas fa-credit-card"></i><p>No transactions yet</p></div>
+            <% } else { %>
+              <div class="list-group list-group-flush">
+                <% recentTransactions.forEach(t => { %>
+                  <div class="list-group-item">
+                    <div class="d-flex justify-content-between align-items-center">
+                      <div>
+                        <div class="fw-semibold"><%= t.payment_type.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></div>
+                        <small class="text-muted"><%= t.payer_name || t.client_name || '-' %> · <%= t.payment_method %></small>
+                      </div>
+                      <div class="text-end">
+                        <div class="fw-bold text-success">PKR <%= Number(t.amount).toLocaleString() %></div>
+                        <small class="text-muted"><%= t.payment_date %></small>
+                      </div>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="card crm-card mb-4">
+      <div class="card-header crm-card-header">
+        <h6 class="mb-0"><i class="fas fa-history me-2"></i>Recent Activity</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="activity-timeline">
+          <% recentActivities.slice(0,8).forEach(activity => { %>
+            <div class="activity-item">
+              <div class="activity-icon bg-<%= activity.action === 'login' ? 'success' : activity.action === 'create' ? 'primary' : activity.action === 'delete' ? 'danger' : 'warning' %>-soft">
+                <i class="fas fa-<%= activity.action === 'login' ? 'sign-in-alt' : activity.action === 'create' ? 'plus' : activity.action === 'delete' ? 'trash' : 'edit' %> text-<%= activity.action === 'login' ? 'success' : activity.action === 'create' ? 'primary' : activity.action === 'delete' ? 'danger' : 'warning' %>"></i>
+              </div>
+              <div class="activity-content">
+                <div class="activity-text"><%= activity.description %></div>
+                <div class="activity-meta">
+                  <span class="activity-user"><%= activity.user_name %></span>
+                  <span class="activity-time"><%= new Date(activity.created_at).toLocaleString() %></span>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="/js/main.js"></script>
+<script>
+const monthlySalesData = <%- chartData.monthlySales %>;
+const monthlyRentalData = <%- chartData.monthlyRental %>;
+const leadSourceData = <%- chartData.leadSources %>;
+const propTypesData = <%- chartData.propertyTypes %>;
+
+// Sales & Rental Chart
+const salesCtx = document.getElementById('salesChart');
+if (salesCtx) {
+  const labels = [...new Set([...monthlySalesData.map(d=>d.month), ...monthlyRentalData.map(d=>d.month)])].sort();
+  new Chart(salesCtx, {
+    type: 'bar',
+    data: {
+      labels: labels.map(l => { const [y,m] = l.split('-'); return new Date(y,m-1).toLocaleString('default',{month:'short',year:'2-digit'}); }),
+      datasets: [
+        {
+          label: 'Sales (PKR)',
+          data: labels.map(l => { const d = monthlySalesData.find(x=>x.month===l); return d ? d.total : 0; }),
+          backgroundColor: 'rgba(10,36,99,0.8)', borderRadius: 4
+        },
+        {
+          label: 'Rental Income (PKR)',
+          data: labels.map(l => { const d = monthlyRentalData.find(x=>x.month===l); return d ? d.total : 0; }),
+          backgroundColor: 'rgba(200,169,110,0.8)', borderRadius: 4
+        }
+      ]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+  });
+}
+
+// Property Types Chart
+const propCtx = document.getElementById('propTypesChart');
+if (propCtx && propTypesData.length > 0) {
+  new Chart(propCtx, {
+    type: 'doughnut',
+    data: {
+      labels: propTypesData.map(d=>d.type),
+      datasets: [{ data: propTypesData.map(d=>d.count),
+        backgroundColor: ['#0a2463','#c8a96e','#1e88e5','#43a047','#e53935','#8e24aa','#fb8c00','#00acc1']
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+
+// Lead Sources Chart
+const leadCtx = document.getElementById('leadSourceChart');
+if (leadCtx && leadSourceData.length > 0) {
+  new Chart(leadCtx, {
+    type: 'pie',
+    data: {
+      labels: leadSourceData.map(d=>d.lead_source),
+      datasets: [{ data: leadSourceData.map(d=>d.count),
+        backgroundColor: ['#0a2463','#c8a96e','#1e88e5','#43a047','#e53935','#8e24aa','#fb8c00']
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+  });
+}
+</script>
+</body>
+</html>

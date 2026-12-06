@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deals | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'deals', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Sales & Deals', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/deals">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4"><input type="text" name="search" class="form-control" placeholder="Search deal ID, property, buyer..." value="<%= filters.search||'' %>"></div>
+          <div class="col-md-3"><select name="status" class="form-select"><option value="">All Status</option><% ['pending','negotiation','booked','completed','cancelled'].forEach(s => { %><option value="<%= s %>" <%= filters.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %></select></div>
+          <div class="col-md-1"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button></div>
+          <div class="col-md-1"><a href="/deals" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-header">
+      <div><h4><i class="fas fa-handshake me-2 text-gold"></i>Sales & Deals</h4><small class="text-muted"><%= totalCount %> total</small></div>
+      <% if (user.role !== 'accountant') { %>
+      <a href="/deals/add" class="btn btn-gold"><i class="fas fa-plus me-2"></i>New Deal</a>
+      <% } %>
+    </div>
+
+    <div class="card crm-card">
+      <div class="card-body p-0">
+        <% if (deals.length === 0) { %>
+          <div class="empty-state py-5"><i class="fas fa-handshake"></i><h5>No Deals Found</h5></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Deal ID</th><th>Property</th><th>Buyer</th><th>Sale Price</th><th>Booking</th><th>Remaining</th><th>Status</th><th>Date</th><th>Agent</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% deals.forEach(d => { %>
+              <tr>
+                <td><code class="text-primary"><%= d.deal_id %></code></td>
+                <td><div class="fw-semibold"><%= d.property_title||'-' %></div><small class="text-muted"><%= d.property_city||'' %></small></td>
+                <td><div class="fw-semibold"><%= d.buyer_name||'-' %></div><small><%= d.buyer_phone||'' %></small></td>
+                <td class="fw-bold">PKR <%= (d.negotiated_price/1000000).toFixed(2) %>M</td>
+                <td class="text-success">PKR <%= Number(d.booking_amount).toLocaleString() %></td>
+                <td class="text-danger">PKR <%= Number(d.remaining_amount).toLocaleString() %></td>
+                <td><span class="badge <%= d.status==='completed'?'bg-success':d.status==='cancelled'?'bg-danger':'bg-warning text-dark' %>"><%= d.status %></span></td>
+                <td><small><%= d.deal_date||'-' %></small></td>
+                <td><small><%= d.agent_name||'-' %></small></td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="/deals/<%= d.id %>" class="btn btn-xs btn-outline-primary"><i class="fas fa-eye"></i></a>
+                    <a href="/deals/<%= d.id %>/edit" class="btn btn-xs btn-outline-secondary"><i class="fas fa-edit"></i></a>
+                    <% if (user.role === 'admin' || user.role === 'manager') { %>
+                    <form action="/deals/<%= d.id %>/delete" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-danger" data-confirm="Delete this deal?"><i class="fas fa-trash"></i></button></form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

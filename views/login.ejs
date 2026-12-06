@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+</head>
+<body class="auth-body">
+  <div class="auth-wrapper">
+    <div class="auth-bg">
+      <div class="auth-bg-overlay"></div>
+      <div class="auth-bg-content">
+        <div class="auth-brand">
+          <div class="auth-brand-icon"><i class="fas fa-building"></i></div>
+          <h1>PropCRM</h1>
+          <p>Professional Real Estate Management System</p>
+        </div>
+        <div class="auth-features">
+          <div class="feature-item"><i class="fas fa-home"></i><span>Property Management</span></div>
+          <div class="feature-item"><i class="fas fa-users"></i><span>Client Management</span></div>
+          <div class="feature-item"><i class="fas fa-chart-line"></i><span>Sales Analytics</span></div>
+          <div class="feature-item"><i class="fas fa-handshake"></i><span>Deal Tracking</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-form-container">
+        <div class="auth-logo-mobile">
+          <i class="fas fa-building"></i>
+          <span>PropCRM</span>
+        </div>
+
+        <div class="auth-header">
+          <h2>Welcome Back</h2>
+          <p>Sign in to your account to continue</p>
+        </div>
+
+        <% if (error) { %>
+          <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            <%= error %>
+          </div>
+        <% } %>
+
+        <form action="/login" method="POST" id="loginForm">
+          <div class="form-group mb-4">
+            <label class="form-label">Username or Email</label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-user"></i></span>
+              <input type="text" name="username" class="form-control" placeholder="Enter username or email" required autofocus>
+            </div>
+          </div>
+
+          <div class="form-group mb-4">
+            <label class="form-label d-flex justify-content-between">
+              <span>Password</span>
+              <a href="/forgot-password" class="forgot-link">Forgot Password?</a>
+            </label>
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" name="password" id="passwordField" class="form-control" placeholder="Enter password" required>
+              <button type="button" class="btn btn-outline-secondary" id="togglePassword" onclick="togglePasswordVisibility()">
+                <i class="fas fa-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-check mb-4">
+            <input type="checkbox" class="form-check-input" name="remember" id="rememberMe">
+            <label class="form-check-label" for="rememberMe">Remember me for 30 days</label>
+          </div>
+
+          <button type="submit" class="btn btn-login w-100">
+            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+          </button>
+        </form>
+
+        <div class="auth-demo-creds mt-4">
+          <details>
+            <summary><i class="fas fa-info-circle me-1"></i> Demo Credentials</summary>
+            <div class="demo-creds-grid mt-2">
+              <div class="demo-cred" onclick="fillCredentials('admin','Admin@123')">
+                <strong>Admin</strong><br>admin / Admin@123
+              </div>
+              <div class="demo-cred" onclick="fillCredentials('manager','Manager@123')">
+                <strong>Manager</strong><br>manager / Manager@123
+              </div>
+              <div class="demo-cred" onclick="fillCredentials('agent1','Agent@123')">
+                <strong>Agent</strong><br>agent1 / Agent@123
+              </div>
+              <div class="demo-cred" onclick="fillCredentials('accountant','Account@123')">
+                <strong>Accountant</strong><br>accountant / Account@123
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function togglePasswordVisibility() {
+      const field = document.getElementById('passwordField');
+      const icon = document.getElementById('eyeIcon');
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+      } else {
+        field.type = 'password';
+        icon.className = 'fas fa-eye';
+      }
+    }
+    function fillCredentials(user, pass) {
+      document.querySelector('[name="username"]').value = user;
+      document.getElementById('passwordField').value = pass;
+    }
+  </script>
+</body>
+</html>

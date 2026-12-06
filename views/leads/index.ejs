@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leads | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'leads', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Lead Management', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/leads">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3"><input type="text" name="search" class="form-control" placeholder="Search name, phone, ID..." value="<%= filters.search || '' %>"></div>
+          <div class="col-md-2"><select name="status" class="form-select"><option value="">All Status</option><% ['new','contacted','interested','follow_up','site_visit','negotiation','converted','lost'].forEach(s => { %><option value="<%= s %>" <%= filters.status===s?'selected':'' %>><%= s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+          <div class="col-md-2"><select name="source" class="form-select"><option value="">All Sources</option><% ['Website','Facebook','Instagram','WhatsApp','Phone Call','Walk-in','Referral','Other'].forEach(s => { %><option value="<%= s %>" <%= filters.source===s?'selected':'' %>><%= s %></option><% }) %></select></div>
+          <% if (user.role !== 'agent') { %>
+          <div class="col-md-2"><select name="agent" class="form-select"><option value="">All Agents</option><% agents.forEach(a => { %><option value="<%= a.id %>" <%= filters.agent==a.id?'selected':'' %>><%= a.name %></option><% }) %></select></div>
+          <% } %>
+          <div class="col-md-1"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button></div>
+          <div class="col-md-1"><a href="/leads" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-header">
+      <div><h4><i class="fas fa-filter me-2 text-gold"></i>Leads</h4><small class="text-muted"><%= totalCount %> total</small></div>
+      <a href="/leads/add" class="btn btn-gold"><i class="fas fa-plus me-2"></i>Add Lead</a>
+    </div>
+
+    <div class="card crm-card">
+      <div class="card-body p-0">
+        <% if (leads.length === 0) { %>
+          <div class="empty-state py-5"><i class="fas fa-filter"></i><h5>No Leads Found</h5><p>Start adding leads to track potential clients.</p></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Lead ID</th><th>Name</th><th>Phone</th><th>Source</th><th>Property</th><th>Budget</th><th>Status</th><th>Follow-up</th><th>Agent</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% leads.forEach(l => { %>
+              <tr>
+                <td><code class="text-primary"><%= l.lead_id %></code></td>
+                <td><a href="/leads/<%= l.id %>" class="fw-semibold text-decoration-none"><%= l.customer_name %></a></td>
+                <td><a href="tel:<%= l.phone %>"><%= l.phone %></a></td>
+                <td><span class="badge bg-soft-primary text-primary"><%= l.lead_source %></span></td>
+                <td><small><%= l.property_title || '-' %></small></td>
+                <td><% if (l.budget > 0) { %>PKR <%= (l.budget/1000000).toFixed(1) %>M<% } else { %>-<% } %></td>
+                <td><span class="badge status-<%= l.status %>"><%= l.status.replace(/_/g,' ') %></span></td>
+                <td>
+                  <% if (l.next_followup_date) { %>
+                    <% const fDate = new Date(l.next_followup_date); const today = new Date(); const overdue = fDate < today; %>
+                    <small class="<%= overdue ? 'text-danger fw-bold' : 'text-muted' %>">
+                      <% if (overdue) { %><i class="fas fa-exclamation-circle me-1"></i><% } %>
+                      <%= fDate.toLocaleDateString() %>
+                    </small>
+                  <% } else { %><small class="text-muted">-</small><% } %>
+                </td>
+                <td><small><%= l.agent_name || '-' %></small></td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="/leads/<%= l.id %>" class="btn btn-xs btn-outline-primary" title="View"><i class="fas fa-eye"></i></a>
+                    <a href="/leads/<%= l.id %>/edit" class="btn btn-xs btn-outline-secondary" title="Edit"><i class="fas fa-edit"></i></a>
+                    <% if (l.status !== 'converted' && l.status !== 'lost') { %>
+                    <form action="/leads/<%= l.id %>/convert" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-success" title="Convert to Client"><i class="fas fa-user-check"></i></button></form>
+                    <% } %>
+                    <% if (user.role === 'admin' || user.role === 'manager') { %>
+                    <form action="/leads/<%= l.id %>/delete" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-danger" data-confirm="Delete this lead?"><i class="fas fa-trash"></i></button></form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

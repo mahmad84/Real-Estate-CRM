@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'tasks', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Tasks & Follow-ups', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card"><div class="stat-icon bg-danger-soft"><i class="fas fa-exclamation-circle text-danger"></i></div><div class="stat-value text-danger"><%= overdueCount %></div><div class="stat-label">Overdue Tasks</div></div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card"><div class="stat-icon bg-warning-soft"><i class="fas fa-clock text-warning"></i></div><div class="stat-value"><%= tasks.filter(t=>t.status==='pending').length %></div><div class="stat-label">Pending</div></div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card"><div class="stat-icon bg-primary-soft"><i class="fas fa-spinner text-primary"></i></div><div class="stat-value"><%= tasks.filter(t=>t.status==='in_progress').length %></div><div class="stat-label">In Progress</div></div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card"><div class="stat-icon bg-success-soft"><i class="fas fa-check-circle text-success"></i></div><div class="stat-value"><%= tasks.filter(t=>t.status==='completed').length %></div><div class="stat-label">Completed</div></div>
+      </div>
+    </div>
+
+    <div class="page-header">
+      <div>
+        <h4><i class="fas fa-tasks me-2 text-gold"></i>Tasks & Follow-ups</h4>
+        <small class="text-muted"><%= totalCount %> total</small>
+      </div>
+      <button class="btn btn-gold" data-bs-toggle="modal" data-bs-target="#addTaskModal"><i class="fas fa-plus me-2"></i>Add Task</button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/tasks">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-3"><select name="status" class="form-select"><option value="">All Status</option><% ['pending','in_progress','completed','cancelled'].forEach(s => { %><option value="<%= s %>" <%= filters.status===s?'selected':'' %>><%= s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+          <div class="col-md-3"><select name="priority" class="form-select"><option value="">All Priorities</option><% ['low','medium','high','urgent'].forEach(p => { %><option value="<%= p %>" <%= filters.priority===p?'selected':'' %>><%= p.charAt(0).toUpperCase()+p.slice(1) %></option><% }) %></select></div>
+          <div class="col-md-3"><select name="type" class="form-select"><option value="">All Types</option><% ['task','follow_up','call_reminder','meeting','property_visit'].forEach(t => { %><option value="<%= t %>" <%= filters.type===t?'selected':'' %>><%= t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+          <div class="col-md-1"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button></div>
+          <div class="col-md-1"><a href="/tasks" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="card crm-card">
+      <div class="card-body p-0">
+        <% if (tasks.length === 0) { %>
+          <div class="empty-state py-5"><i class="fas fa-tasks"></i><h5>No Tasks Found</h5><p>Create tasks to track follow-ups and activities.</p></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Title</th><th>Type</th><th>Client/Lead</th><th>Priority</th><th>Status</th><th>Due Date</th><th>Assigned To</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% tasks.forEach(t => { %>
+              <% const isOverdue = t.due_date && new Date(t.due_date) < new Date() && t.status !== 'completed' && t.status !== 'cancelled'; %>
+              <tr class="<%= isOverdue ? 'table-danger-soft' : '' %>">
+                <td>
+                  <div class="fw-semibold"><%= isOverdue ? '<i class="fas fa-exclamation-circle text-danger me-1"></i>' : '' %><%= t.title %></div>
+                  <% if (t.description) { %><small class="text-muted"><%= t.description.substring(0,60) %><%= t.description.length>60?'...':'' %></small><% } %>
+                </td>
+                <td><span class="badge bg-soft-primary text-primary"><%= t.task_type.replace(/_/g,' ') %></span></td>
+                <td><small><%= t.client_name || t.lead_name || '-' %></small></td>
+                <td><span class="badge priority-<%= t.priority %>"><%= t.priority %></span></td>
+                <td>
+                  <select class="form-select form-select-sm" style="width:120px" onchange="updateTaskStatus(<%= t.id %>, this.value)">
+                    <% ['pending','in_progress','completed','cancelled'].forEach(s => { %><option value="<%= s %>" <%= t.status===s?'selected':'' %>><%= s.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %>
+                  </select>
+                </td>
+                <td><% if (t.due_date) { %><small class="<%= isOverdue?'text-danger fw-bold':'' %>"><%= new Date(t.due_date).toLocaleDateString() %></small><% } else { %>-<% } %></td>
+                <td><small><%= t.assigned_name || '-' %></small></td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <button class="btn btn-xs btn-outline-secondary" onclick="editTask(<%= JSON.stringify(t).replace(/'/g,'&#39;') %>)" title="Edit"><i class="fas fa-edit"></i></button>
+                    <form action="/tasks/<%= t.id %>/delete" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-danger" data-confirm="Delete this task?"><i class="fas fa-trash"></i></button></form>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Task Modal -->
+<div class="modal fade" id="addTaskModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-tasks me-2"></i>Add Task / Follow-up</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form action="/tasks/add" method="POST">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Title *</label><input type="text" name="title" class="form-control" required placeholder="Task title"></div>
+            <div class="col-md-4"><label class="form-label">Type</label><select name="task_type" class="form-select"><% ['task','follow_up','call_reminder','meeting','property_visit'].forEach(t => { %><option value="<%= t %>"><%= t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+            <div class="col-12"><label class="form-label">Description</label><textarea name="description" class="form-control" rows="2" placeholder="Task details..."></textarea></div>
+            <div class="col-md-4"><label class="form-label">Priority</label><select name="priority" class="form-select"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+            <div class="col-md-4"><label class="form-label">Due Date</label><input type="datetime-local" name="due_date" class="form-control"></div>
+            <div class="col-md-4"><label class="form-label">Assign To</label><select name="assigned_to" class="form-select"><% users.forEach(u => { %><option value="<%= u.id %>"><%= u.name %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Related Client</label><select name="related_client_id" class="form-select"><option value="">None</option><% clients.forEach(c => { %><option value="<%= c.id %>"><%= c.full_name %></option><% }) %></select></div>
+            <div class="col-md-6"><label class="form-label">Related Lead</label><select name="related_lead_id" class="form-select"><option value="">None</option><% leads.forEach(l => { %><option value="<%= l.id %>"><%= l.customer_name %></option><% }) %></select></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-gold"><i class="fas fa-save me-2"></i>Save Task</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Task Modal -->
+<div class="modal fade" id="editTaskModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title"><i class="fas fa-edit me-2"></i>Edit Task</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <form id="editTaskForm" method="POST">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8"><label class="form-label">Title *</label><input type="text" name="title" id="et_title" class="form-control" required></div>
+            <div class="col-md-4"><label class="form-label">Type</label><select name="task_type" id="et_type" class="form-select"><% ['task','follow_up','call_reminder','meeting','property_visit'].forEach(t => { %><option value="<%= t %>"><%= t.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) %></option><% }) %></select></div>
+            <div class="col-12"><label class="form-label">Description</label><textarea name="description" id="et_desc" class="form-control" rows="2"></textarea></div>
+            <div class="col-md-4"><label class="form-label">Priority</label><select name="priority" id="et_priority" class="form-select"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="urgent">Urgent</option></select></div>
+            <div class="col-md-4"><label class="form-label">Status</label><select name="status" id="et_status" class="form-select"><option value="pending">Pending</option><option value="in_progress">In Progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></div>
+            <div class="col-md-4"><label class="form-label">Due Date</label><input type="datetime-local" name="due_date" id="et_due" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Assign To</label><select name="assigned_to" id="et_assign" class="form-select"><% users.forEach(u => { %><option value="<%= u.id %>"><%= u.name %></option><% }) %></select></div>
+          </div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-gold"><i class="fas fa-save me-2"></i>Update Task</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+<script>
+function updateTaskStatus(id, status) {
+  fetch(`/tasks/${id}/update-status`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status })
+  }).then(r => r.json()).then(d => { if (d.success) showToast('Status updated', 'success'); });
+}
+function editTask(task) {
+  document.getElementById('editTaskForm').action = `/tasks/${task.id}/edit`;
+  document.getElementById('et_title').value = task.title || '';
+  document.getElementById('et_type').value = task.task_type || 'task';
+  document.getElementById('et_desc').value = task.description || '';
+  document.getElementById('et_priority').value = task.priority || 'medium';
+  document.getElementById('et_status').value = task.status || 'pending';
+  document.getElementById('et_assign').value = task.assigned_to || '';
+  if (task.due_date) {
+    document.getElementById('et_due').value = task.due_date.replace(' ','T').substring(0,16);
+  }
+  new bootstrap.Modal(document.getElementById('editTaskModal')).show();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add Client | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'clients', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Add Client', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-user-plus me-2 text-gold"></i>Add New Client</h4>
+      <a href="/clients" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+
+    <form action="/clients/add" method="POST">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-user"></i>Personal Information</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Full Name *</label><input type="text" name="full_name" class="form-control" required placeholder="Enter full name"></div>
+              <div class="col-md-6"><label class="form-label">Client Type *</label><select name="client_type" class="form-select" required><option value="">Select Type</option><% ['Buyer','Seller','Tenant','Landlord','Investor'].forEach(t => { %><option value="<%= t %>"><%= t %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Phone Number *</label><input type="tel" name="phone" class="form-control" required placeholder="03xxxxxxxxx"></div>
+              <div class="col-md-6"><label class="form-label">WhatsApp Number</label><input type="tel" name="whatsapp" class="form-control" placeholder="Same as phone if same"></div>
+              <div class="col-md-6"><label class="form-label">Email Address</label><input type="email" name="email" class="form-control" placeholder="email@example.com"></div>
+              <div class="col-md-6"><label class="form-label">CNIC</label><input type="text" name="cnic" class="form-control" placeholder="xxxxx-xxxxxxx-x"></div>
+              <div class="col-md-6"><label class="form-label">City</label><input type="text" name="city" class="form-control" placeholder="City"></div>
+              <div class="col-md-6"><label class="form-label">Address</label><input type="text" name="address" class="form-control" placeholder="Full address"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-search-dollar"></i>Requirements</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Min Budget (PKR)</label><input type="number" name="budget_min" class="form-control" placeholder="0" step="10000"></div>
+              <div class="col-md-6"><label class="form-label">Max Budget (PKR)</label><input type="number" name="budget_max" class="form-control" placeholder="0" step="10000"></div>
+              <div class="col-md-6"><label class="form-label">Preferred Location</label><input type="text" name="preferred_location" class="form-control" placeholder="e.g. DHA, Gulberg"></div>
+              <div class="col-md-6"><label class="form-label">Preferred Property Type</label><select name="preferred_property_type" class="form-select"><option value="">Any Type</option><% ['House','Apartment','Villa','Commercial Shop','Office','Plaza','Warehouse','Plot','Agricultural Land'].forEach(t => { %><option value="<%= t %>"><%= t %></option><% }) %></select></div>
+              <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3" placeholder="Additional notes about the client..."></textarea></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-4">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-user-tie"></i>Assignment</div>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Assigned Agent</label>
+                <select name="assigned_agent_id" class="form-select">
+                  <option value="">Select Agent</option>
+                  <% agents.forEach(a => { %><option value="<%= a.id %>" <%= user.role==='agent'&&user.id==a.id?'selected':'' %>><%= a.name %></option><% }) %>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="d-grid gap-2">
+            <button type="submit" class="btn btn-gold btn-lg"><i class="fas fa-save me-2"></i>Save Client</button>
+            <a href="/clients" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Deal | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'deals', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Edit Deal', user }) %>
+  <div class="page-content">
+    <div class="page-header">
+      <h4><i class="fas fa-edit me-2 text-gold"></i>Edit Deal: <%= deal.deal_id %></h4>
+      <a href="/deals/<%= deal.id %>" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Back</a>
+    </div>
+    <form action="/deals/<%= deal.id %>/edit" method="POST">
+      <div class="row g-4">
+        <div class="col-lg-8">
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-home"></i>Property & Parties</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Property</label><select name="property_id" class="form-select"><option value="">Select Property</option><% properties.forEach(p => { %><option value="<%= p.id %>" <%= deal.property_id==p.id?'selected':'' %>><%= p.title %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Buyer</label><select name="buyer_id" class="form-select"><option value="">Select Buyer</option><% clients.forEach(c => { %><option value="<%= c.id %>" <%= deal.buyer_id==c.id?'selected':'' %>><%= c.full_name %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Seller Name</label><input type="text" name="seller_name" class="form-control" value="<%= deal.seller_name||'' %>"></div>
+              <div class="col-md-6"><label class="form-label">Seller Phone</label><input type="tel" name="seller_phone" class="form-control" value="<%= deal.seller_phone||'' %>"></div>
+              <div class="col-md-6"><label class="form-label">Agent</label><select name="assigned_agent_id" class="form-select"><% agents.forEach(a => { %><option value="<%= a.id %>" <%= deal.assigned_agent_id==a.id?'selected':'' %>><%= a.name %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Deal Date</label><input type="date" name="deal_date" class="form-control" value="<%= deal.deal_date||'' %>"></div>
+            </div>
+          </div>
+          <div class="form-section">
+            <div class="form-section-title"><i class="fas fa-dollar-sign"></i>Financial Details</div>
+            <div class="row g-3">
+              <div class="col-md-6"><label class="form-label">Sale Price (PKR)</label><input type="number" name="sale_price" class="form-control" value="<%= deal.sale_price %>"></div>
+              <div class="col-md-6"><label class="form-label">Negotiated Price (PKR)</label><input type="number" name="negotiated_price" class="form-control" value="<%= deal.negotiated_price %>"></div>
+              <div class="col-md-6"><label class="form-label">Booking Amount (PKR)</label><input type="number" name="booking_amount" class="form-control" value="<%= deal.booking_amount %>"></div>
+              <div class="col-md-6"><label class="form-label">Commission (PKR)</label><input type="number" name="commission" class="form-control" value="<%= deal.commission %>"></div>
+              <div class="col-md-6"><label class="form-label">Deal Status</label><select name="status" class="form-select"><% ['pending','negotiation','booked','completed','cancelled'].forEach(s => { %><option value="<%= s %>" <%= deal.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %></select></div>
+              <div class="col-md-6"><label class="form-label">Payment Status</label><select name="payment_status" class="form-select"><% ['pending','partial','completed'].forEach(s => { %><option value="<%= s %>" <%= deal.payment_status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %></select></div>
+              <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="3"><%= deal.notes||'' %></textarea></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+          <div class="d-grid gap-2 mt-4">
+            <button type="submit" class="btn btn-gold btn-lg"><i class="fas fa-save me-2"></i>Update Deal</button>
+            <a href="/deals/<%= deal.id %>" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Database files
+*.db
+*.db-shm
+*.db-wal
+sessions.db
+
+# Uploaded files
+uploads/properties/*
+uploads/documents/*
+!uploads/properties/.gitkeep
+!uploads/documents/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+
+# OS files
+.DS_Store
+Thumbs.db

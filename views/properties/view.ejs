@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= property.title %> | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'properties', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: property.title, user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+
+    <div class="page-header">
+      <h4><i class="fas fa-home me-2 text-gold"></i><%= property.title %></h4>
+      <div class="d-flex gap-2">
+        <a href="/properties" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Back</a>
+        <% if (user.role !== 'accountant') { %>
+        <a href="/properties/<%= property.id %>/edit" class="btn btn-primary btn-sm"><i class="fas fa-edit me-1"></i>Edit</a>
+        <% } %>
+        <% if (user.role === 'admin' || user.role === 'manager') { %>
+        <form action="/properties/<%= property.id %>/delete" method="POST" class="d-inline">
+          <button type="submit" class="btn btn-danger btn-sm" data-confirm="Delete this property permanently?"><i class="fas fa-trash me-1"></i>Delete</button>
+        </form>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <!-- Image Gallery -->
+        <div class="crm-card mb-4">
+          <% if (images.length > 0) { %>
+            <div id="propertyCarousel" class="carousel slide">
+              <div class="carousel-inner">
+                <% images.forEach((img, i) => { %>
+                <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+                  <img src="<%= img.image_path %>" class="d-block w-100" style="height:350px;object-fit:cover;" alt="Property Image">
+                </div>
+                <% }) %>
+              </div>
+              <% if (images.length > 1) { %>
+              <button class="carousel-control-prev" type="button" data-bs-target="#propertyCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+              </button>
+              <button class="carousel-control-next" type="button" data-bs-target="#propertyCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+              </button>
+              <% } %>
+            </div>
+            <% if (images.length > 1) { %>
+            <div class="d-flex gap-2 p-3 overflow-auto">
+              <% images.forEach((img, i) => { %>
+                <img src="<%= img.image_path %>" style="width:80px;height:60px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid <%= i===0?'var(--gold)':'var(--border)' %>"
+                  onclick="document.getElementById('propertyCarousel').querySelector('.carousel-item.active').classList.remove('active'); document.querySelectorAll('#propertyCarousel .carousel-item')[<%= i %>].classList.add('active')">
+              <% }) %>
+            </div>
+            <% } %>
+          <% } else { %>
+            <div style="height:300px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:4rem;color:var(--border)"><i class="fas fa-home"></i></div>
+          <% } %>
+        </div>
+
+        <!-- Description -->
+        <% if (property.description) { %>
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-align-left"></i>Description</div>
+          <p class="mb-0"><%= property.description %></p>
+        </div>
+        <% } %>
+
+        <!-- Property Details -->
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-ruler-combined"></i>Property Details</div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <% if (property.bedrooms > 0) { %><div class="detail-row"><span class="detail-label"><i class="fas fa-bed me-2"></i>Bedrooms</span><span class="detail-value"><%= property.bedrooms %></span></div><% } %>
+              <% if (property.bathrooms > 0) { %><div class="detail-row"><span class="detail-label"><i class="fas fa-bath me-2"></i>Bathrooms</span><span class="detail-value"><%= property.bathrooms %></span></div><% } %>
+              <% if (property.kitchen > 0) { %><div class="detail-row"><span class="detail-label"><i class="fas fa-utensils me-2"></i>Kitchen</span><span class="detail-value"><%= property.kitchen %></span></div><% } %>
+              <div class="detail-row"><span class="detail-label"><i class="fas fa-layer-group me-2"></i>Floors</span><span class="detail-value"><%= property.floors %></span></div>
+            </div>
+            <div class="col-md-6">
+              <div class="detail-row"><span class="detail-label"><i class="fas fa-ruler me-2"></i>Total Area</span><span class="detail-value"><%= property.total_area %> <%= property.area_unit %></span></div>
+              <div class="detail-row"><span class="detail-label"><i class="fas fa-car me-2"></i>Parking</span><span class="detail-value"><%= property.parking_spaces || 0 %> spaces</span></div>
+              <div class="detail-row"><span class="detail-label"><i class="fas fa-couch me-2"></i>Furnished</span><span class="detail-value"><%= property.furnished %></span></div>
+              <% if (property.construction_year) { %><div class="detail-row"><span class="detail-label"><i class="fas fa-calendar me-2"></i>Built Year</span><span class="detail-value"><%= property.construction_year %></span></div><% } %>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deals Tab -->
+        <% if (deals.length > 0) { %>
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-handshake"></i>Deals (<%= deals.length %>)</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>Deal ID</th><th>Buyer</th><th>Price</th><th>Status</th><th>Date</th></tr></thead>
+              <tbody>
+                <% deals.forEach(d => { %>
+                <tr>
+                  <td><a href="/deals/<%= d.id %>"><%= d.deal_id %></a></td>
+                  <td><%= d.buyer_name || '-' %></td>
+                  <td>PKR <%= Number(d.negotiated_price).toLocaleString() %></td>
+                  <td><span class="badge bg-soft-primary text-primary"><%= d.status %></span></td>
+                  <td><%= d.deal_date %></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <% } %>
+
+        <!-- Rentals -->
+        <% if (rentals.length > 0) { %>
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-key"></i>Rentals (<%= rentals.length %>)</div>
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>Rental ID</th><th>Tenant</th><th>Rent/mo</th><th>Status</th></tr></thead>
+              <tbody>
+                <% rentals.forEach(r => { %>
+                <tr>
+                  <td><a href="/rentals/<%= r.id %>"><%= r.rental_id %></a></td>
+                  <td><%= r.tenant_name || '-' %></td>
+                  <td>PKR <%= Number(r.monthly_rent).toLocaleString() %></td>
+                  <td><span class="badge bg-soft-primary text-primary"><%= r.status %></span></td>
+                </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <% } %>
+      </div>
+
+      <div class="col-lg-4">
+        <!-- Summary Card -->
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-info-circle"></i>Quick Info</div>
+          <div class="detail-row"><span class="detail-label">Property ID</span><span class="detail-value fw-bold text-primary"><%= property.property_id %></span></div>
+          <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value"><span class="badge bg-soft-primary text-primary"><%= property.type %></span></span></div>
+          <div class="detail-row"><span class="detail-label">Category</span><span class="detail-value"><%= property.category %></span></div>
+          <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="badge status-<%= property.status %>"><%= property.status.replace(/_/g,' ') %></span></span></div>
+          <% if (property.featured) { %><div class="detail-row"><span class="detail-label">Featured</span><span class="detail-value"><i class="fas fa-star text-warning"></i> Yes</span></div><% } %>
+          <div class="detail-row"><span class="detail-label">Added</span><span class="detail-value"><%= new Date(property.created_at).toLocaleDateString() %></span></div>
+        </div>
+
+        <!-- Pricing -->
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-tags"></i>Pricing</div>
+          <% if (property.sale_price > 0) { %>
+            <div class="detail-row"><span class="detail-label">Sale Price</span><span class="detail-value fw-bold text-success">PKR <%= Number(property.sale_price).toLocaleString() %></span></div>
+          <% } %>
+          <% if (property.monthly_rent > 0) { %>
+            <div class="detail-row"><span class="detail-label">Monthly Rent</span><span class="detail-value fw-bold text-primary">PKR <%= Number(property.monthly_rent).toLocaleString() %></span></div>
+          <% } %>
+          <% if (property.security_deposit > 0) { %>
+            <div class="detail-row"><span class="detail-label">Security Deposit</span><span class="detail-value">PKR <%= Number(property.security_deposit).toLocaleString() %></span></div>
+          <% } %>
+          <% if (property.maintenance_charges > 0) { %>
+            <div class="detail-row"><span class="detail-label">Maintenance</span><span class="detail-value">PKR <%= Number(property.maintenance_charges).toLocaleString() %></span></div>
+          <% } %>
+          <div class="detail-row"><span class="detail-label">Negotiable</span><span class="detail-value"><%= property.negotiable ? 'Yes' : 'No' %></span></div>
+        </div>
+
+        <!-- Location -->
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-map-marker-alt"></i>Location</div>
+          <div class="detail-row"><span class="detail-label">City</span><span class="detail-value"><%= property.city || '-' %></span></div>
+          <% if (property.area) { %><div class="detail-row"><span class="detail-label">Area</span><span class="detail-value"><%= property.area %></span></div><% } %>
+          <% if (property.society) { %><div class="detail-row"><span class="detail-label">Society</span><span class="detail-value"><%= property.society %></span></div><% } %>
+          <% if (property.block) { %><div class="detail-row"><span class="detail-label">Block</span><span class="detail-value"><%= property.block %></span></div><% } %>
+          <% if (property.street_address) { %><div class="detail-row"><span class="detail-label">Address</span><span class="detail-value"><%= property.street_address %></span></div><% } %>
+          <% if (property.map_url) { %><div class="mt-2"><a href="<%= property.map_url %>" target="_blank" class="btn btn-sm btn-outline-primary w-100"><i class="fas fa-map me-2"></i>View on Map</a></div><% } %>
+        </div>
+
+        <!-- Owner & Agent -->
+        <div class="detail-section">
+          <div class="detail-section-title"><i class="fas fa-user-tie"></i>Owner & Agent</div>
+          <% if (property.owner_name) { %><div class="detail-row"><span class="detail-label">Owner</span><span class="detail-value"><%= property.owner_name %></span></div><% } %>
+          <% if (property.owner_phone) { %><div class="detail-row"><span class="detail-label">Owner Phone</span><span class="detail-value"><a href="tel:<%= property.owner_phone %>"><%= property.owner_phone %></a></span></div><% } %>
+          <% if (property.agent_name) { %><div class="detail-row"><span class="detail-label">Agent</span><span class="detail-value"><%= property.agent_name %></span></div><% } %>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="d-grid gap-2">
+          <a href="/appointments/add?property_id=<%= property.id %>" class="btn btn-outline-primary"><i class="fas fa-calendar-plus me-2"></i>Schedule Viewing</a>
+          <a href="/deals/add?property_id=<%= property.id %>" class="btn btn-outline-success"><i class="fas fa-handshake me-2"></i>Create Deal</a>
+          <a href="/rentals/add?property_id=<%= property.id %>" class="btn btn-outline-warning"><i class="fas fa-key me-2"></i>Create Rental</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rentals | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('../partials/sidebar', { activePage: 'rentals', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('../partials/topbar', { title: 'Rental Management', user }) %>
+  <div class="page-content">
+    <%- include('../partials/alerts') %>
+    <% if (expiringLeases.length > 0) { %>
+    <div class="alert alert-warning mb-4"><i class="fas fa-exclamation-triangle me-2"></i><strong><%= expiringLeases.length %> lease(s)</strong> expiring within 30 days. <a href="#expiring">View details</a></div>
+    <% } %>
+
+    <div class="filter-bar mb-4">
+      <form method="GET" action="/rentals">
+        <div class="row g-2 align-items-end">
+          <div class="col-md-4"><input type="text" name="search" class="form-control" placeholder="Search rental ID, property, tenant..." value="<%= filters.search||'' %>"></div>
+          <div class="col-md-3"><select name="status" class="form-select"><option value="">All Status</option><% ['active','expired','terminated','pending'].forEach(s => { %><option value="<%= s %>" <%= filters.status===s?'selected':'' %>><%= s.charAt(0).toUpperCase()+s.slice(1) %></option><% }) %></select></div>
+          <div class="col-md-1"><button type="submit" class="btn btn-primary w-100"><i class="fas fa-search"></i></button></div>
+          <div class="col-md-1"><a href="/rentals" class="btn btn-outline-secondary w-100"><i class="fas fa-times"></i></a></div>
+        </div>
+      </form>
+    </div>
+
+    <div class="page-header">
+      <div><h4><i class="fas fa-key me-2 text-gold"></i>Rentals</h4><small class="text-muted"><%= totalCount %> total</small></div>
+      <% if (user.role !== 'accountant') { %>
+      <a href="/rentals/add" class="btn btn-gold"><i class="fas fa-plus me-2"></i>New Rental</a>
+      <% } %>
+    </div>
+
+    <div class="card crm-card">
+      <div class="card-body p-0">
+        <% if (rentals.length === 0) { %>
+          <div class="empty-state py-5"><i class="fas fa-key"></i><h5>No Rentals Found</h5></div>
+        <% } else { %>
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>Rental ID</th><th>Property</th><th>Tenant</th><th>Landlord</th><th>Rent/mo</th><th>Lease Period</th><th>Status</th><th>Agent</th><th>Actions</th></tr></thead>
+            <tbody>
+              <% rentals.forEach(r => { %>
+              <% const daysToExpiry = r.lease_end_date ? Math.ceil((new Date(r.lease_end_date)-new Date())/(1000*60*60*24)) : null; %>
+              <tr class="<%= daysToExpiry !== null && daysToExpiry <= 30 && r.status === 'active' ? 'table-warning' : '' %>">
+                <td><code class="text-primary"><%= r.rental_id %></code></td>
+                <td><div class="fw-semibold"><%= r.property_title||'-' %></div><small class="text-muted"><%= r.property_city||'' %></small></td>
+                <td><div class="fw-semibold"><%= r.tenant_name||'-' %></div><small><%= r.tenant_phone||'' %></small></td>
+                <td><small><%= r.landlord_name||'-' %></small></td>
+                <td class="fw-bold">PKR <%= Number(r.monthly_rent).toLocaleString() %></td>
+                <td><small><%= r.lease_start_date||'-' %></small><small class="text-muted"> to </small><small class="<%= daysToExpiry !== null && daysToExpiry <= 30 ? 'text-warning fw-bold' : '' %>"><%= r.lease_end_date||'-' %></small></td>
+                <td><span class="badge <%= r.status==='active'?'bg-success':r.status==='expired'||r.status==='terminated'?'bg-danger':'bg-warning text-dark' %>"><%= r.status %></span></td>
+                <td><small><%= r.agent_name||'-' %></small></td>
+                <td>
+                  <div class="d-flex gap-1">
+                    <a href="/rentals/<%= r.id %>" class="btn btn-xs btn-outline-primary"><i class="fas fa-eye"></i></a>
+                    <a href="/rentals/<%= r.id %>/edit" class="btn btn-xs btn-outline-secondary"><i class="fas fa-edit"></i></a>
+                    <% if (user.role === 'admin' || user.role === 'manager') { %>
+                    <form action="/rentals/<%= r.id %>/delete" method="POST" class="d-inline"><button type="submit" class="btn btn-xs btn-outline-danger" data-confirm="Delete this rental?"><i class="fas fa-trash"></i></button></form>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <%- include('../partials/pagination', { totalPages, currentPage, totalCount, filters }) %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

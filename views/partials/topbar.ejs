@@ -1,0 +1,25 @@
+<nav class="topbar">
+  <div class="topbar-left">
+    <button class="btn btn-icon" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <span class="page-title"><%= title %></span>
+  </div>
+  <div class="topbar-right">
+    <a href="/tasks" class="btn btn-icon" title="Tasks & Reminders">
+      <i class="fas fa-bell"></i>
+    </a>
+    <div class="dropdown">
+      <button class="btn btn-user dropdown-toggle" data-bs-toggle="dropdown">
+        <i class="fas fa-user-circle me-1"></i>
+        <span class="d-none d-md-inline"><%= user ? user.name : '' %></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><h6 class="dropdown-header"><%= user ? user.role.toUpperCase() : '' %></h6></li>
+        <li><a class="dropdown-item" href="/users/profile"><i class="fas fa-user me-2"></i>My Profile</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item text-danger" href="/logout"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
