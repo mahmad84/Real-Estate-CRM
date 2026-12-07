@@ -70,7 +70,7 @@ router.post('/add', requireAuth, requireRole('admin', 'manager', 'accountant'), 
 });
 
 // POST /expenses/:id/edit
-router.post('/:id/edit', requireAuth, requireRole('admin', 'accountant'), (req, res) => {
+router.post('/:id/edit', requireAuth, requireRole('admin', 'manager', 'accountant'), (req, res) => {
   const {
     title, category, amount, expense_date,
     paid_to, payment_method, reference, notes

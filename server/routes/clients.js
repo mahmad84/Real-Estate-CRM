@@ -71,7 +71,9 @@ router.post('/add', requireAuth, (req, res) => {
   } = req.body;
 
   // Duplicate check
-  const existing = db.prepare('SELECT id FROM clients WHERE phone = ? OR (email != "" AND email = ?)').get(phone, email || '');
+  const existing = db.prepare(
+    'SELECT id FROM clients WHERE phone = ? OR (email IS NOT NULL AND email != ? AND email = ?)'
+  ).get(phone, '', email || '');
   if (existing) {
     const agents = db.prepare("SELECT id, name FROM users WHERE role = 'agent' AND status = 'active'").all();
     return res.render('clients/add', {

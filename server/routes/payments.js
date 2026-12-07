@@ -108,7 +108,23 @@ router.get('/:id', requireAuth, requireRole('admin', 'manager', 'accountant'), (
 
 // POST /payments/:id/delete
 router.post('/:id/delete', requireAuth, requireRole('admin', 'accountant'), (req, res) => {
-  db.prepare('DELETE FROM payments WHERE id = ?').run(req.params.id);
+  const payment = db.prepare('SELECT * FROM payments WHERE id = ?').get(req.params.id);
+  if (payment) {
+    if (payment.related_deal_id && (payment.payment_type === 'booking_payment' || payment.payment_type === 'sale_payment')) {
+      const deal = db.prepare('SELECT * FROM deals WHERE id = ?').get(payment.related_deal_id);
+      if (deal) {
+        const removedAmount = parseFloat(payment.amount) || 0;
+        db.prepare(`
+          UPDATE deals SET
+            booking_amount = MAX(0, booking_amount - ?),
+            remaining_amount = MIN(negotiated_price, remaining_amount + ?),
+            updated_at = CURRENT_TIMESTAMP
+          WHERE id = ?
+        `).run(removedAmount, removedAmount, deal.id);
+      }
+    }
+    db.prepare('DELETE FROM payments WHERE id = ?').run(req.params.id);
+  }
   res.redirect('/payments?success=Payment deleted');
 });
 

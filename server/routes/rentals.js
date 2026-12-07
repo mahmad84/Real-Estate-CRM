@@ -190,6 +190,14 @@ router.post('/:id/edit', requireAuth, requireRole('admin', 'manager', 'agent'), 
       db.prepare("UPDATE properties SET status = 'available' WHERE id = ?").run(oldRental.property_id);
     }
   }
+  if (property_id && status === 'active') {
+    if (oldRental && oldRental.property_id && String(oldRental.property_id) !== String(property_id)) {
+      if (oldRental.status === 'active') {
+        db.prepare("UPDATE properties SET status = 'available' WHERE id = ?").run(oldRental.property_id);
+      }
+    }
+    db.prepare("UPDATE properties SET status = 'rented' WHERE id = ?").run(property_id);
+  }
 
   res.redirect(`/rentals/${req.params.id}?success=Rental updated`);
 });
@@ -198,6 +206,9 @@ router.post('/:id/edit', requireAuth, requireRole('admin', 'manager', 'agent'), 
 router.post('/:id/delete', requireAuth, requireRole('admin', 'manager'), (req, res) => {
   const rental = db.prepare('SELECT * FROM rentals WHERE id = ?').get(req.params.id);
   if (rental) {
+    if (rental.status === 'active' && rental.property_id) {
+      db.prepare("UPDATE properties SET status = 'available' WHERE id = ?").run(rental.property_id);
+    }
     db.prepare('DELETE FROM rentals WHERE id = ?').run(req.params.id);
   }
   res.redirect('/rentals?success=Rental deleted');

@@ -182,6 +182,11 @@ router.post('/:id/edit', requireAuth, requireRole('admin', 'manager', 'agent'), 
   } else if (oldDeal && oldDeal.status === 'completed' && status !== 'completed' && oldDeal.property_id) {
     db.prepare("UPDATE properties SET status = 'available' WHERE id = ?").run(oldDeal.property_id);
   }
+  if (oldDeal && oldDeal.property_id && property_id && String(oldDeal.property_id) !== String(property_id)) {
+    if (oldDeal.status === 'completed') {
+      db.prepare("UPDATE properties SET status = 'available' WHERE id = ?").run(oldDeal.property_id);
+    }
+  }
 
   db.prepare('INSERT INTO activity_log (user_id, action, module, description) VALUES (?,?,?,?)')
     .run(user.id, 'update', 'deal', `Updated deal ${req.params.id}`);
@@ -194,6 +199,9 @@ router.post('/:id/delete', requireAuth, requireRole('admin', 'manager'), (req, r
   const user = req.session.user;
   const deal = db.prepare('SELECT * FROM deals WHERE id = ?').get(req.params.id);
   if (deal) {
+    if (deal.status === 'completed' && deal.property_id) {
+      db.prepare("UPDATE properties SET status = 'available' WHERE id = ?").run(deal.property_id);
+    }
     db.prepare('DELETE FROM deals WHERE id = ?').run(req.params.id);
     db.prepare('INSERT INTO activity_log (user_id, action, module, description) VALUES (?,?,?,?)')
       .run(user.id, 'delete', 'deal', `Deleted deal ${deal.deal_id}`);

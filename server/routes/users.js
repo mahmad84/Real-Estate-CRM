@@ -51,7 +51,13 @@ router.post('/profile', requireAuth, (req, res) => {
   const { name, phone, current_password, new_password } = req.body;
   const dbUser = db.prepare('SELECT * FROM users WHERE id = ?').get(req.session.user.id);
 
-  if (new_password && new_password.length >= 6) {
+  if (new_password && new_password.length > 0) {
+    if (new_password.length < 6) {
+      return res.render('users/profile', {
+        title: 'My Profile', user: req.session.user, profileUser: dbUser,
+        error: 'New password must be at least 6 characters.', success: null
+      });
+    }
     if (!bcrypt.compareSync(current_password, dbUser.password)) {
       return res.render('users/profile', {
         title: 'My Profile', user: req.session.user, profileUser: dbUser,

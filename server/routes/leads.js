@@ -173,11 +173,11 @@ router.post('/:id/convert', requireAuth, (req, res) => {
   if (!client) {
     const clientId = generateId('CLT');
     const result = db.prepare(`
-      INSERT INTO clients (client_id, full_name, phone, email, budget_max,
+      INSERT INTO clients (client_id, full_name, phone, email, client_type, budget_max,
         preferred_location, assigned_agent_id, created_by)
       VALUES (?,?,?,?,?,?,?,?)
     `).run(
-      clientId, lead.customer_name, lead.phone, lead.email || '',
+      clientId, lead.customer_name, lead.phone, lead.email || '', 'buyer',
       lead.budget, lead.preferred_location,
       lead.assigned_agent_id, user.id
     );
