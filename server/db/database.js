@@ -272,6 +272,175 @@ function initializeDatabase() {
     console.log('✅  Default users seeded.');
   }
 
+  // ── Seed sample demo data ───────────────────────────────────────────────
+  const propCount = db.prepare('SELECT COUNT(*) as c FROM properties').get().c;
+  if (propCount === 0) {
+    const adminUser = db.prepare("SELECT id FROM users WHERE username = 'admin'").get();
+    const agentUser = db.prepare("SELECT id FROM users WHERE username = 'agent1'").get();
+    const adminId  = adminUser  ? adminUser.id  : 1;
+    const agentId  = agentUser  ? agentUser.id  : 3;
+
+    // 5 sample properties
+    const propStmt = db.prepare(`
+      INSERT INTO properties (property_id, title, type, category, status, description,
+        country, city, area, society, bedrooms, bathrooms, floors, total_area, area_unit,
+        furnished, sale_price, monthly_rent, security_deposit, owner_name, owner_phone,
+        assigned_agent_id, featured, created_by)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `);
+    propStmt.run('PROP-001001', '5 Marla Modern House DHA', 'House', 'sale', 'available',
+      'Beautiful modern house in DHA Phase 5 with all amenities, marble flooring, and park facing.',
+      'Pakistan', 'Lahore', 'DHA Phase 5', 'DHA', 4, 3, 2, 5, 'Marla',
+      'semi-furnished', 18500000, 0, 0, 'Mr. Shahid Khan', '03001234567', agentId, 1, adminId);
+
+    propStmt.run('PROP-002002', 'Luxury 3-Bed Apartment Clifton', 'Apartment', 'sale', 'available',
+      'High-rise apartment in Clifton Block 5 with sea view, gym, and 24/7 security.',
+      'Pakistan', 'Karachi', 'Clifton Block 5', 'Clifton', 3, 2, 1, 2200, 'Sq Ft',
+      'fully-furnished', 22000000, 0, 0, 'Mrs. Fatima Ali', '03021234567', agentId, 1, adminId);
+
+    propStmt.run('PROP-003003', '10 Marla Residential Plot F-10', 'Plot', 'sale', 'available',
+      'Prime location 10 Marla plot in F-10/2 Islamabad. All utilities available. Ready for construction.',
+      'Pakistan', 'Islamabad', 'F-10/2', 'CDA', 0, 0, 0, 10, 'Marla',
+      'unfurnished', 35000000, 0, 0, 'Mr. Tariq Mehmood', '03331234567', agentId, 0, adminId);
+
+    propStmt.run('PROP-004004', '2-Bed Upper Portion for Rent', 'House', 'rent', 'available',
+      'Well-maintained upper portion in Gulberg III. Separate entrance, parking, 24-hour water supply.',
+      'Pakistan', 'Lahore', 'Gulberg III', 'Gulberg', 2, 2, 1, 5, 'Marla',
+      'unfurnished', 0, 55000, 110000, 'Mr. Kamran Baig', '03451234567', agentId, 0, adminId);
+
+    propStmt.run('PROP-005005', 'Commercial Shop DHA Commercial Area', 'Shop', 'rent', 'available',
+      'Ground floor shop in DHA Y-Block commercial area. High footfall area, suitable for any business.',
+      'Pakistan', 'Lahore', 'DHA Y-Block', 'DHA', 0, 1, 1, 450, 'Sq Ft',
+      'unfurnished', 0, 120000, 240000, 'Mr. Imran Sheikh', '03111234567', agentId, 0, adminId);
+
+    console.log('✅  Sample properties seeded.');
+  }
+
+  const clientCount = db.prepare('SELECT COUNT(*) as c FROM clients').get().c;
+  if (clientCount === 0) {
+    const adminUser = db.prepare("SELECT id FROM users WHERE username = 'admin'").get();
+    const agentUser = db.prepare("SELECT id FROM users WHERE username = 'agent1'").get();
+    const adminId  = adminUser  ? adminUser.id  : 1;
+    const agentId  = agentUser  ? agentUser.id  : 3;
+
+    const cStmt = db.prepare(`
+      INSERT INTO clients (client_id, full_name, phone, whatsapp, email, cnic, city,
+        client_type, budget_min, budget_max, preferred_location, preferred_property_type,
+        assigned_agent_id, notes, status, created_by)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    `);
+    cStmt.run('CLT-001001', 'Ahmed Hassan', '03001112233', '03001112233', 'ahmed.hassan@gmail.com',
+      '35202-1234567-1', 'Lahore', 'Buyer', 15000000, 25000000, 'DHA / Bahria Town',
+      'House', agentId, 'Looking for 5-7 Marla house in DHA or Bahria Town.', 'active', adminId);
+
+    cStmt.run('CLT-002002', 'Nadia Iqbal', '03211112233', '03211112233', 'nadia.iqbal@yahoo.com',
+      '42101-9876543-2', 'Karachi', 'Buyer', 18000000, 30000000, 'Clifton / Defence',
+      'Apartment', agentId, 'Interested in luxury apartments, sea-facing preferred.', 'active', adminId);
+
+    cStmt.run('CLT-003003', 'Muhammad Raza', '03451112233', '03451112233', null,
+      '37405-5556667-3', 'Lahore', 'Seller', 0, 0, 'Gulberg',
+      'House', agentId, 'Wants to sell his house in Gulberg, urgent sale required.', 'active', adminId);
+
+    cStmt.run('CLT-004004', 'Sana Tariq', '03321112233', '03321112233', 'sana.tariq@hotmail.com',
+      '61101-7778889-4', 'Islamabad', 'Tenant', 40000, 70000, 'F-10 / G-11',
+      'Apartment', agentId, 'Looking for furnished apartment on rent, 2-3 bedrooms.', 'active', adminId);
+
+    cStmt.run('CLT-005005', 'Bilal Chaudhry', '03131112233', '03131112233', 'bilal@business.pk',
+      '35301-4445556-5', 'Lahore', 'Investor', 50000000, 100000000, 'DHA / Bahria',
+      'Plot', agentId, 'Commercial investor looking for plots and commercial properties.', 'active', adminId);
+
+    console.log('✅  Sample clients seeded.');
+  }
+
+  const leadCount = db.prepare('SELECT COUNT(*) as c FROM leads').get().c;
+  if (leadCount === 0) {
+    const adminUser = db.prepare("SELECT id FROM users WHERE username = 'admin'").get();
+    const agentUser = db.prepare("SELECT id FROM users WHERE username = 'agent1'").get();
+    const adminId  = adminUser  ? adminUser.id  : 1;
+    const agentId  = agentUser  ? agentUser.id  : 3;
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 7);
+
+    const lStmt = db.prepare(`
+      INSERT INTO leads (lead_id, customer_name, phone, email, lead_source,
+        budget, preferred_location, assigned_agent_id, next_followup_date,
+        notes, status, created_by)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+    `);
+    lStmt.run('LEAD-001001', 'Usman Malik', '03501234567', 'usman.malik@gmail.com',
+      'Facebook', 12000000, 'Bahria Town Lahore', agentId,
+      tomorrow.toISOString(), 'Interested in 5 Marla house, budget up to 1.2 Cr.', 'new', adminId);
+
+    lStmt.run('LEAD-002002', 'Ayesha Nawaz', '03601234567', null,
+      'OLX', 8000000, 'Gulberg Lahore', agentId,
+      tomorrow.toISOString(), 'Looking for 2-bed apartment, flexible on location.', 'contacted', adminId);
+
+    lStmt.run('LEAD-003003', 'Farhan Hussain', '03701234567', 'farhan@email.com',
+      'Walk-in', 25000000, 'DHA Karachi', agentId,
+      nextWeek.toISOString(), 'High budget client, wants sea-facing property.', 'interested', adminId);
+
+    lStmt.run('LEAD-004004', 'Zainab Shah', '03801234567', null,
+      'Referral', 5000000, 'Johar Town Lahore', agentId,
+      nextWeek.toISOString(), 'First-time buyer, needs guidance on process.', 'follow_up', adminId);
+
+    lStmt.run('LEAD-005005', 'Kashif Rehman', '03901234567', 'kashif@business.com',
+      'Zameen.com', 45000000, 'Islamabad F-7', agentId,
+      null, 'Looking for commercial property near blue area.', 'site_visit', adminId);
+
+    console.log('✅  Sample leads seeded.');
+  }
+
+  const taskCount = db.prepare('SELECT COUNT(*) as c FROM tasks').get().c;
+  if (taskCount === 0) {
+    const adminUser = db.prepare("SELECT id FROM users WHERE username = 'admin'").get();
+    const agentUser = db.prepare("SELECT id FROM users WHERE username = 'agent1'").get();
+    const adminId  = adminUser  ? adminUser.id  : 1;
+    const agentId  = agentUser  ? agentUser.id  : 3;
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    const tomorrow  = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    const nextWeek  = new Date(); nextWeek.setDate(nextWeek.getDate() + 5);
+
+    const tStmt = db.prepare(`
+      INSERT INTO tasks (title, description, task_type, assigned_to, due_date, priority, status, created_by)
+      VALUES (?,?,?,?,?,?,?,?)
+    `);
+    tStmt.run('Follow up with Ahmed Hassan', 'Call client regarding DHA house shortlist. Share 3 options via WhatsApp.',
+      'follow_up', agentId, tomorrow.toISOString(), 'high', 'pending', adminId);
+
+    tStmt.run('Site visit with Nadia Iqbal', 'Schedule and accompany client for apartment viewing in Clifton.',
+      'site_visit', agentId, nextWeek.toISOString(), 'medium', 'pending', adminId);
+
+    tStmt.run('Prepare property documents for PROP-001', 'Collect all ownership documents and NOC from DHA for listing verification.',
+      'task', adminId, yesterday.toISOString(), 'urgent', 'pending', adminId);
+
+    console.log('✅  Sample tasks seeded.');
+  }
+
+  const apptCount = db.prepare('SELECT COUNT(*) as c FROM appointments').get().c;
+  if (apptCount === 0) {
+    const adminUser = db.prepare("SELECT id FROM users WHERE username = 'admin'").get();
+    const agentUser = db.prepare("SELECT id FROM users WHERE username = 'agent1'").get();
+    const adminId  = adminUser  ? adminUser.id  : 1;
+    const agentId  = agentUser  ? agentUser.id  : 3;
+
+    const today    = new Date().toISOString().split('T')[0];
+    const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+    const aStmt = db.prepare(`
+      INSERT INTO appointments (appointment_id, assigned_agent_id,
+        appointment_date, appointment_time, location, notes, status, created_by)
+      VALUES (?,?,?,?,?,?,?,?)
+    `);
+    aStmt.run('APPT-001001', agentId, today, '11:00',
+      'DHA Phase 5, Lahore', 'Show PROP-001001 to potential buyer Ahmed Hassan.', 'scheduled', adminId);
+
+    aStmt.run('APPT-002002', agentId, tomorrowStr, '14:30',
+      'Clifton Block 5, Karachi', 'Property viewing for luxury apartment with Nadia Iqbal.', 'scheduled', adminId);
+
+    console.log('✅  Sample appointments seeded.');
+  }
+
   console.log('✅  Database ready:', DB_PATH);
 }
 

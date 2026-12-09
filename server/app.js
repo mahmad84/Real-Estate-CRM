@@ -51,6 +51,7 @@ app.use('/payments', require('./routes/payments'));
 app.use('/expenses', require('./routes/expenses'));
 app.use('/users', require('./routes/users'));
 app.use('/reports', require('./routes/reports'));
+app.use('/search', require('./routes/search'));
 
 // Root redirect
 app.get('/', (req, res) => {

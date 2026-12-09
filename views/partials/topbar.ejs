@@ -6,7 +6,15 @@
     <span class="page-title"><%= title %></span>
   </div>
   <div class="topbar-right">
-    <a href="/tasks" class="btn btn-icon" title="Tasks & Reminders">
+    <!-- Global Search -->
+    <form action="/search" method="GET" class="d-none d-md-flex align-items-center me-1">
+      <div class="input-group input-group-sm" style="width:220px">
+        <input type="text" name="q" class="form-control" placeholder="Search properties, clients…" autocomplete="off">
+        <button class="btn btn-outline-secondary" type="submit"><i class="fas fa-search"></i></button>
+      </div>
+    </form>
+    <!-- Bell icon -->
+    <a href="/tasks" class="btn btn-icon position-relative" title="Tasks & Reminders">
       <i class="fas fa-bell"></i>
     </a>
     <div class="dropdown">

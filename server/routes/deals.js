@@ -135,6 +135,24 @@ router.get('/:id', requireAuth, (req, res) => {
   });
 });
 
+// GET /deals/:id/invoice
+router.get('/:id/invoice', requireAuth, (req, res) => {
+  const deal = db.prepare(`
+    SELECT d.*, p.title as property_title, p.city as property_city,
+      p.type as property_type, p.total_area, p.area_unit,
+      c.full_name as buyer_name, c.phone as buyer_phone, c.email as buyer_email, c.cnic as buyer_cnic,
+      u.name as agent_name, u.phone as agent_phone
+    FROM deals d
+    LEFT JOIN properties p ON d.property_id = p.id
+    LEFT JOIN clients c ON d.buyer_id = c.id
+    LEFT JOIN users u ON d.assigned_agent_id = u.id
+    WHERE d.id = ?
+  `).get(req.params.id);
+  if (!deal) return res.redirect('/deals');
+  const payments = db.prepare('SELECT * FROM payments WHERE related_deal_id = ? ORDER BY payment_date').all(deal.id);
+  res.render('deals/invoice', { title: 'Invoice - ' + deal.deal_id, user: req.session.user, deal, payments });
+});
+
 // GET /deals/:id/edit
 router.get('/:id/edit', requireAuth, requireRole('admin', 'manager', 'agent'), (req, res) => {
   const deal = db.prepare('SELECT * FROM deals WHERE id = ?').get(req.params.id);

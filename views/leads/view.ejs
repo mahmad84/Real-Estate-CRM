@@ -50,7 +50,11 @@
         <% } %>
         <div class="d-grid gap-2">
           <a href="tel:<%= lead.phone %>" class="btn btn-outline-primary btn-sm"><i class="fas fa-phone me-2"></i>Call Lead</a>
-          <a href="https://wa.me/<%= lead.phone.replace(/[^0-9]/g,'') %>" target="_blank" class="btn btn-outline-success btn-sm"><i class="fab fa-whatsapp me-2"></i>WhatsApp</a>
+          <% 
+            const _waLeadRaw = lead.phone.replace(/[^0-9]/g, '');
+            const _waLeadNum = _waLeadRaw.startsWith('0') ? '92' + _waLeadRaw.slice(1) : (_waLeadRaw.startsWith('92') ? _waLeadRaw : '92' + _waLeadRaw);
+          %>
+          <a href="https://wa.me/<%= _waLeadNum %>" target="_blank" class="btn btn-outline-success btn-sm"><i class="fab fa-whatsapp me-2"></i>WhatsApp</a>
         </div>
       </div>
 

@@ -32,7 +32,11 @@
           <span class="badge bg-soft-primary text-primary mb-2"><%= client.client_type %></span>
           <div class="d-flex justify-content-center gap-2 mt-2">
             <a href="tel:<%= client.phone %>" class="btn btn-sm btn-outline-primary"><i class="fas fa-phone me-1"></i>Call</a>
-            <a href="https://wa.me/<%= (client.whatsapp||client.phone).replace(/[^0-9]/g,'') %>" target="_blank" class="btn btn-sm btn-outline-success"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
+            <% 
+              const _waRaw = (client.whatsapp || client.phone).replace(/[^0-9]/g, '');
+              const _waNum = _waRaw.startsWith('0') ? '92' + _waRaw.slice(1) : (_waRaw.startsWith('92') ? _waRaw : '92' + _waRaw);
+            %>
+            <a href="https://wa.me/<%= _waNum %>" target="_blank" class="btn btn-sm btn-outline-success"><i class="fab fa-whatsapp me-1"></i>WhatsApp</a>
           </div>
         </div>
 

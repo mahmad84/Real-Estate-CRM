@@ -394,39 +394,43 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="/js/main.js"></script>
 <script>
-const monthlySalesData = <%- chartData.monthlySales %>;
-const monthlyRentalData = <%- chartData.monthlyRental %>;
-const leadSourceData = <%- chartData.leadSources %>;
-const propTypesData = <%- chartData.propertyTypes %>;
+const monthlySalesData = <%- chartData.monthlySales %> || [];
+const monthlyRentalData = <%- chartData.monthlyRental %> || [];
+const leadSourceData = <%- chartData.leadSources %> || [];
+const propTypesData = <%- chartData.propertyTypes %> || [];
 
 // Sales & Rental Chart
 const salesCtx = document.getElementById('salesChart');
 if (salesCtx) {
   const labels = [...new Set([...monthlySalesData.map(d=>d.month), ...monthlyRentalData.map(d=>d.month)])].sort();
-  new Chart(salesCtx, {
-    type: 'bar',
-    data: {
-      labels: labels.map(l => { const [y,m] = l.split('-'); return new Date(y,m-1).toLocaleString('default',{month:'short',year:'2-digit'}); }),
-      datasets: [
-        {
-          label: 'Sales (PKR)',
-          data: labels.map(l => { const d = monthlySalesData.find(x=>x.month===l); return d ? d.total : 0; }),
-          backgroundColor: 'rgba(10,36,99,0.8)', borderRadius: 4
-        },
-        {
-          label: 'Rental Income (PKR)',
-          data: labels.map(l => { const d = monthlyRentalData.find(x=>x.month===l); return d ? d.total : 0; }),
-          backgroundColor: 'rgba(200,169,110,0.8)', borderRadius: 4
-        }
-      ]
-    },
-    options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
-  });
+  if (labels && labels.length > 0) {
+    new Chart(salesCtx, {
+      type: 'bar',
+      data: {
+        labels: labels.map(l => { const [y,m] = l.split('-'); return new Date(y,m-1).toLocaleString('default',{month:'short',year:'2-digit'}); }),
+        datasets: [
+          {
+            label: 'Sales (PKR)',
+            data: labels.map(l => { const d = monthlySalesData.find(x=>x.month===l); return d ? d.total : 0; }),
+            backgroundColor: 'rgba(10,36,99,0.8)', borderRadius: 4
+          },
+          {
+            label: 'Rental Income (PKR)',
+            data: labels.map(l => { const d = monthlyRentalData.find(x=>x.month===l); return d ? d.total : 0; }),
+            backgroundColor: 'rgba(200,169,110,0.8)', borderRadius: 4
+          }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'top' } }, scales: { y: { beginAtZero: true } } }
+    });
+  } else {
+    salesCtx.parentElement.innerHTML = '<div class="empty-state py-4"><i class="fas fa-chart-bar"></i><p>No sales data yet</p></div>';
+  }
 }
 
 // Property Types Chart
 const propCtx = document.getElementById('propTypesChart');
-if (propCtx && propTypesData.length > 0) {
+if (propCtx && propTypesData && propTypesData.length > 0) {
   new Chart(propCtx, {
     type: 'doughnut',
     data: {
@@ -437,11 +441,13 @@ if (propCtx && propTypesData.length > 0) {
     },
     options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
   });
+} else if (propCtx) {
+  propCtx.parentElement.innerHTML = '<div class="empty-state py-4"><i class="fas fa-home"></i><p>No property data yet</p></div>';
 }
 
 // Lead Sources Chart
 const leadCtx = document.getElementById('leadSourceChart');
-if (leadCtx && leadSourceData.length > 0) {
+if (leadCtx && leadSourceData && leadSourceData.length > 0) {
   new Chart(leadCtx, {
     type: 'pie',
     data: {
@@ -452,6 +458,8 @@ if (leadCtx && leadSourceData.length > 0) {
     },
     options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
   });
+} else if (leadCtx) {
+  leadCtx.parentElement.innerHTML = '<div class="empty-state py-4"><i class="fas fa-filter"></i><p>No lead source data yet</p></div>';
 }
 </script>
 </body>

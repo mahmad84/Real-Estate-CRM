@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> | Real Estate CRM</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<%- include('partials/sidebar', { activePage: 'search', user }) %>
+<div id="mainContent" class="main-content">
+  <%- include('partials/topbar', { title: 'Search', user }) %>
+  <div class="page-content">
+
+    <!-- Search Bar -->
+    <div class="filter-bar mb-4">
+      <form action="/search" method="GET" class="d-flex gap-2 align-items-center">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="fas fa-search text-muted"></i></span>
+          <input type="text" name="q" class="form-control form-control-lg"
+            placeholder="Search properties, clients, leads by name, phone, ID, city…"
+            value="<%= query %>" autofocus>
+          <button type="submit" class="btn btn-primary px-4">Search</button>
+        </div>
+      </form>
+    </div>
+
+    <% if (query) { %>
+    <!-- Results summary -->
+    <div class="page-header mb-3">
+      <h5 class="mb-0">
+        <% if (totalResults > 0) { %>
+          Found <strong><%= totalResults %></strong> result<%= totalResults !== 1 ? 's' : '' %> for "<strong><%= query %></strong>"
+        <% } else { %>
+          No results found for "<strong><%= query %></strong>"
+        <% } %>
+      </h5>
+      <div class="d-flex gap-2">
+        <span class="badge bg-primary-soft text-primary"><i class="fas fa-home me-1"></i><%= properties.length %> Properties</span>
+        <span class="badge bg-info-soft text-info"><i class="fas fa-users me-1"></i><%= clients.length %> Clients</span>
+        <span class="badge bg-purple-soft" style="color:#8b5cf6"><i class="fas fa-filter me-1"></i><%= leads.length %> Leads</span>
+      </div>
+    </div>
+
+    <!-- Properties Results -->
+    <% if (properties.length > 0) { %>
+    <div class="card crm-card mb-4">
+      <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="fas fa-home me-2 text-primary"></i>Properties (<%= properties.length %>)</h6>
+        <a href="/properties" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Title</th>
+                <th>Type</th>
+                <th>City</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% properties.forEach(p => { %>
+              <tr>
+                <td><code class="fs-xs"><%= p.property_id %></code></td>
+                <td class="fw-semibold"><%= p.title %></td>
+                <td><small class="text-muted"><%= p.type %> · <%= p.category %></small></td>
+                <td><%= p.city || '-' %></td>
+                <td class="fw-bold text-primary">
+                  <% if (p.sale_price > 0) { %>
+                    PKR <%= (p.sale_price / 1000000).toFixed(2) %>M
+                  <% } else if (p.monthly_rent > 0) { %>
+                    PKR <%= Number(p.monthly_rent).toLocaleString() %>/mo
+                  <% } else { %>
+                    -
+                  <% } %>
+                </td>
+                <td><span class="badge status-<%= p.status %>"><%= p.status.replace(/_/g,' ') %></span></td>
+                <td>
+                  <a href="/properties/<%= p.id %>" class="btn btn-xs btn-outline-primary">View</a>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Clients Results -->
+    <% if (clients.length > 0) { %>
+    <div class="card crm-card mb-4">
+      <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="fas fa-users me-2 text-info"></i>Clients (<%= clients.length %>)</h6>
+        <a href="/clients" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Phone</th>
+                <th>City</th>
+                <th>Agent</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% clients.forEach(c => { %>
+              <tr>
+                <td><code class="fs-xs"><%= c.client_id %></code></td>
+                <td class="fw-semibold"><%= c.full_name %></td>
+                <td><span class="badge bg-soft-primary text-primary"><%= c.client_type %></span></td>
+                <td><a href="tel:<%= c.phone %>"><%= c.phone %></a></td>
+                <td><%= c.city || '-' %></td>
+                <td><small><%= c.agent_name || '-' %></small></td>
+                <td>
+                  <a href="/clients/<%= c.id %>" class="btn btn-xs btn-outline-primary">View</a>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Leads Results -->
+    <% if (leads.length > 0) { %>
+    <div class="card crm-card mb-4">
+      <div class="card-header crm-card-header d-flex justify-content-between align-items-center">
+        <h6 class="mb-0"><i class="fas fa-filter me-2" style="color:#8b5cf6"></i>Leads (<%= leads.length %>)</h6>
+        <a href="/leads" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Phone</th>
+                <th>Source</th>
+                <th>Budget</th>
+                <th>Location</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% leads.forEach(l => { %>
+              <tr>
+                <td><code class="fs-xs"><%= l.lead_id %></code></td>
+                <td class="fw-semibold"><%= l.customer_name %></td>
+                <td><a href="tel:<%= l.phone %>"><%= l.phone %></a></td>
+                <td><small><%= l.lead_source %></small></td>
+                <td>
+                  <% if (l.budget > 0) { %>
+                    <small class="fw-semibold">PKR <%= (l.budget / 1000000).toFixed(1) %>M</small>
+                  <% } else { %>-<% } %>
+                </td>
+                <td><small><%= l.preferred_location || '-' %></small></td>
+                <td><span class="badge status-<%= l.status %>"><%= l.status.replace(/_/g,' ') %></span></td>
+                <td>
+                  <a href="/leads/<%= l.id %>" class="btn btn-xs btn-outline-primary">View</a>
+                </td>
+              </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- No Results -->
+    <% if (totalResults === 0) { %>
+    <div class="card crm-card">
+      <div class="card-body">
+        <div class="empty-state py-5">
+          <i class="fas fa-search-minus" style="font-size:3.5rem;opacity:0.2;display:block;margin-bottom:16px"></i>
+          <h5 class="text-muted">No results for "<%= query %>"</h5>
+          <p class="text-muted">Try searching by name, phone number, city, or ID.</p>
+          <a href="/search" class="btn btn-outline-primary mt-2">Clear Search</a>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+    <% } else { %>
+    <!-- Empty / initial state -->
+    <div class="card crm-card">
+      <div class="card-body">
+        <div class="empty-state py-5">
+          <i class="fas fa-search" style="font-size:3.5rem;opacity:0.15;display:block;margin-bottom:16px"></i>
+          <h5 class="text-muted">Search Across Your CRM</h5>
+          <p class="text-muted mb-0">Type a name, phone number, property title, city, or record ID above.</p>
+        </div>
+      </div>
+    </div>
+    <% } %>
+
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+<script src="/js/main.js"></script>
+</body>
+</html>

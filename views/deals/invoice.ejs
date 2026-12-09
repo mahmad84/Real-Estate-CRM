@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice <%= deal.deal_id %> | PropCRM Real Estate</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #0a2463;
+      --gold: #c8a96e;
+    }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f0f2f5; color: #1a1a2e; font-size: 14px; }
+    .invoice-wrapper { max-width: 860px; margin: 30px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 25px rgba(0,0,0,0.12); overflow: hidden; }
+    .invoice-header { background: var(--primary); color: #fff; padding: 30px 40px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .company-logo { font-size: 1.6rem; font-weight: 800; letter-spacing: 0.5px; }
+    .company-logo span { color: var(--gold); }
+    .company-sub { font-size: 0.75rem; opacity: 0.65; margin-top: 4px; }
+    .invoice-label { text-align: right; }
+    .invoice-label h1 { font-size: 2rem; font-weight: 800; margin: 0; letter-spacing: 2px; color: var(--gold); }
+    .invoice-label .inv-num { font-size: 0.9rem; opacity: 0.8; }
+    .invoice-label .inv-date { font-size: 0.8rem; opacity: 0.65; }
+    .invoice-body { padding: 32px 40px; }
+    .section-title { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--primary); border-bottom: 2px solid var(--gold); padding-bottom: 6px; margin-bottom: 14px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+    .info-block { background: #f8f9fb; border-radius: 8px; padding: 16px 18px; }
+    .info-label { font-size: 0.72rem; color: #6c757d; font-weight: 600; }
+    .info-value { font-size: 0.9rem; font-weight: 600; color: #1a1a2e; margin-top: 1px; }
+    .detail-list { margin-bottom: 28px; }
+    .detail-row { display: flex; padding: 8px 0; border-bottom: 1px solid #e9ecef; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-key { font-size: 0.8rem; color: #6c757d; font-weight: 600; width: 200px; flex-shrink: 0; }
+    .detail-val { font-size: 0.875rem; color: #1a1a2e; }
+    .payments-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+    .payments-table thead th { background: var(--primary); color: #fff; padding: 10px 14px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .payments-table tbody td { padding: 10px 14px; border-bottom: 1px solid #e9ecef; font-size: 0.85rem; }
+    .payments-table tfoot td { padding: 10px 14px; font-weight: 700; font-size: 0.9rem; border-top: 2px solid var(--primary); }
+    .amount-summary { background: linear-gradient(135deg, #f8f9fb, #eef0f5); border-radius: 10px; padding: 20px 24px; margin-bottom: 24px; }
+    .amount-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 0.875rem; }
+    .amount-row.total { border-top: 2px solid var(--primary); padding-top: 10px; margin-top: 6px; font-size: 1rem; font-weight: 800; color: var(--primary); }
+    .amount-row.remaining { color: #dc2626; font-weight: 700; }
+    .amount-row.paid { color: #16a34a; font-weight: 700; }
+    .status-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+    .status-completed { background: #dcfce7; color: #16a34a; }
+    .status-pending { background: #fef9c3; color: #ca8a04; }
+    .status-cancelled { background: #fee2e2; color: #dc2626; }
+    .invoice-footer { background: #f8f9fb; border-top: 2px solid #e9ecef; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; }
+    .footer-note { font-size: 0.75rem; color: #6c757d; }
+    .print-btn { background: var(--primary); color: #fff; border: none; padding: 10px 24px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .print-btn:hover { background: #071a4a; }
+    .back-btn { color: var(--primary); border: 1px solid var(--primary); background: transparent; padding: 10px 20px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .empty-payments { text-align: center; padding: 24px; color: #6c757d; font-size: 0.85rem; }
+    @media print {
+      body { background: #fff; }
+      .invoice-wrapper { box-shadow: none; margin: 0; border-radius: 0; }
+      .no-print { display: none !important; }
+      .invoice-footer .print-btn, .invoice-footer .back-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="invoice-wrapper">
+
+  <!-- Header -->
+  <div class="invoice-header">
+    <div>
+      <div class="company-logo"><i class="fas fa-building me-2"></i>Prop<span>CRM</span></div>
+      <div class="company-sub">Real Estate Management System</div>
+      <div class="company-sub" style="margin-top:6px">Pakistan</div>
+    </div>
+    <div class="invoice-label">
+      <h1>INVOICE</h1>
+      <div class="inv-num"># <%= deal.deal_id %></div>
+      <div class="inv-date">Date: <%= new Date().toLocaleDateString('en-PK', {day:'2-digit',month:'long',year:'numeric'}) %></div>
+      <div class="inv-date">Deal Date: <%= deal.deal_date || 'N/A' %></div>
+      <div style="margin-top:8px">
+        <span class="status-badge status-<%= deal.status %>"><%= deal.status %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="invoice-body">
+
+    <!-- Buyer & Agent Info -->
+    <div class="info-grid">
+      <div class="info-block">
+        <div class="section-title"><i class="fas fa-user me-1"></i>Buyer Information</div>
+        <% if (deal.buyer_name) { %>
+          <div class="mb-2">
+            <div class="info-label">Full Name</div>
+            <div class="info-value"><%= deal.buyer_name %></div>
+          </div>
+          <% if (deal.buyer_phone) { %>
+          <div class="mb-2">
+            <div class="info-label">Phone</div>
+            <div class="info-value"><%= deal.buyer_phone %></div>
+          </div>
+          <% } %>
+          <% if (deal.buyer_email) { %>
+          <div class="mb-2">
+            <div class="info-label">Email</div>
+            <div class="info-value"><%= deal.buyer_email %></div>
+          </div>
+          <% } %>
+          <% if (deal.buyer_cnic) { %>
+          <div>
+            <div class="info-label">CNIC</div>
+            <div class="info-value"><%= deal.buyer_cnic %></div>
+          </div>
+          <% } %>
+        <% } else { %>
+          <div class="info-value text-muted">No buyer linked</div>
+        <% } %>
+      </div>
+      <div class="info-block">
+        <div class="section-title"><i class="fas fa-user-tie me-1"></i>Agent & Seller</div>
+        <% if (deal.agent_name) { %>
+          <div class="mb-2">
+            <div class="info-label">Agent</div>
+            <div class="info-value"><%= deal.agent_name %></div>
+          </div>
+          <% if (deal.agent_phone) { %>
+          <div class="mb-2">
+            <div class="info-label">Agent Phone</div>
+            <div class="info-value"><%= deal.agent_phone %></div>
+          </div>
+          <% } %>
+        <% } %>
+        <% if (deal.seller_name) { %>
+          <div class="mb-2">
+            <div class="info-label">Seller</div>
+            <div class="info-value"><%= deal.seller_name %></div>
+          </div>
+          <% if (deal.seller_phone) { %>
+          <div>
+            <div class="info-label">Seller Phone</div>
+            <div class="info-value"><%= deal.seller_phone %></div>
+          </div>
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Property Details -->
+    <div class="detail-list">
+      <div class="section-title"><i class="fas fa-home me-1"></i>Property Details</div>
+      <% if (deal.property_title) { %>
+        <div class="detail-row">
+          <span class="detail-key">Property</span>
+          <span class="detail-val fw-bold"><%= deal.property_title %></span>
+        </div>
+        <% if (deal.property_city) { %>
+        <div class="detail-row">
+          <span class="detail-key">Location</span>
+          <span class="detail-val"><%= deal.property_city %>, Pakistan</span>
+        </div>
+        <% } %>
+        <% if (deal.property_type) { %>
+        <div class="detail-row">
+          <span class="detail-key">Type</span>
+          <span class="detail-val"><%= deal.property_type %></span>
+        </div>
+        <% } %>
+        <% if (deal.total_area && deal.total_area > 0) { %>
+        <div class="detail-row">
+          <span class="detail-key">Area</span>
+          <span class="detail-val"><%= deal.total_area %> <%= deal.area_unit || '' %></span>
+        </div>
+        <% } %>
+      <% } else { %>
+        <div class="detail-row">
+          <span class="detail-key">Property</span>
+          <span class="detail-val text-muted">No property linked</span>
+        </div>
+      <% } %>
+      <div class="detail-row">
+        <span class="detail-key">Payment Status</span>
+        <span class="detail-val"><span class="status-badge status-<%= deal.payment_status %>"><%= deal.payment_status %></span></span>
+      </div>
+    </div>
+
+    <!-- Financial Summary -->
+    <div class="section-title"><i class="fas fa-calculator me-1"></i>Financial Summary</div>
+    <div class="amount-summary">
+      <div class="amount-row">
+        <span>Listed / Sale Price</span>
+        <span>PKR <%= Number(deal.sale_price || 0).toLocaleString() %></span>
+      </div>
+      <div class="amount-row">
+        <span>Negotiated Price</span>
+        <span class="fw-bold">PKR <%= Number(deal.negotiated_price || 0).toLocaleString() %></span>
+      </div>
+      <% if (deal.commission > 0) { %>
+      <div class="amount-row">
+        <span>Agent Commission</span>
+        <span style="color:var(--gold);font-weight:600">PKR <%= Number(deal.commission).toLocaleString() %></span>
+      </div>
+      <% } %>
+      <div class="amount-row total">
+        <span>Total Deal Value</span>
+        <span>PKR <%= Number(deal.negotiated_price || 0).toLocaleString() %></span>
+      </div>
+      <div class="amount-row paid">
+        <span><i class="fas fa-check-circle me-1"></i>Total Received</span>
+        <span>PKR <%= Number(deal.booking_amount || 0).toLocaleString() %></span>
+      </div>
+      <div class="amount-row remaining">
+        <span><i class="fas fa-clock me-1"></i>Remaining Balance</span>
+        <span>PKR <%= Number(deal.remaining_amount || 0).toLocaleString() %></span>
+      </div>
+    </div>
+
+    <!-- Payment History -->
+    <div class="section-title"><i class="fas fa-credit-card me-1"></i>Payment History</div>
+    <% if (payments && payments.length > 0) { %>
+    <table class="payments-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Payment ID</th>
+          <th>Type</th>
+          <th>Method</th>
+          <th>Reference</th>
+          <th>Date</th>
+          <th style="text-align:right">Amount (PKR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% payments.forEach((p, idx) => { %>
+        <tr>
+          <td><%= idx + 1 %></td>
+          <td><code style="font-size:0.8rem"><%= p.payment_id %></code></td>
+          <td><%= p.payment_type.replace(/_/g,' ').replace(/\b\w/g, l => l.toUpperCase()) %></td>
+          <td><%= p.payment_method %></td>
+          <td><small><%= p.reference_number || '-' %></small></td>
+          <td><%= p.payment_date %></td>
+          <td style="text-align:right;font-weight:600;color:#16a34a">
+            <%= Number(p.amount).toLocaleString() %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="6" style="text-align:right">Total Received</td>
+          <td style="text-align:right;color:#16a34a">
+            PKR <%= payments.reduce((s, p) => s + Number(p.amount), 0).toLocaleString() %>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+    <% } else { %>
+    <div class="empty-payments">
+      <i class="fas fa-credit-card" style="font-size:2rem;opacity:0.3;display:block;margin-bottom:8px"></i>
+      No payment records found for this deal.
+    </div>
+    <% } %>
+
+    <% if (deal.notes) { %>
+    <!-- Notes -->
+    <div class="section-title" style="margin-top:20px"><i class="fas fa-sticky-note me-1"></i>Notes</div>
+    <div style="background:#f8f9fb;border-radius:8px;padding:14px 18px;font-size:0.875rem;color:#4a5568">
+      <%= deal.notes %>
+    </div>
+    <% } %>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="invoice-footer">
+    <div class="footer-note">
+      <div style="font-weight:600;color:var(--primary);margin-bottom:2px">PropCRM Real Estate</div>
+      <div>This document is a system-generated invoice. For queries, contact your agent.</div>
+      <div style="margin-top:4px">Generated on: <%= new Date().toLocaleString('en-PK') %></div>
+    </div>
+    <div class="d-flex gap-2 no-print">
+      <a href="/deals/<%= deal.id %>" class="back-btn">
+        <i class="fas fa-arrow-left"></i> Back to Deal
+      </a>
+      <button onclick="window.print()" class="print-btn">
+        <i class="fas fa-print"></i> Print Invoice
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

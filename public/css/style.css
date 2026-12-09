@@ -579,3 +579,46 @@ a:hover { color: var(--gold); }
   display: none; position: fixed; inset: 0;
   background: rgba(0,0,0,0.5); z-index: 999;
 }
+
+/* ---- TASK 5: Bell alert animation ---- */
+.btn-icon .fa-bell {
+  animation: none;
+}
+.bell-alert .fa-bell {
+  color: #e53935 !important;
+  animation: bellShake 1s ease infinite;
+}
+@keyframes bellShake {
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(15deg)}
+  75%{transform:rotate(-15deg)}
+}
+
+/* ---- TASK 8: Extra utility classes ---- */
+
+/* Table row danger soft highlight */
+.table-danger-soft { background: rgba(220,38,38,0.05) !important; }
+
+/* Badge gold */
+.bg-gold { background: var(--gold) !important; color: var(--primary) !important; }
+
+/* Button extra small */
+.btn-xs { padding: 2px 8px; font-size: 0.75rem; border-radius: 5px; }
+
+/* Card hover lift */
+.card-hover:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); transition: all 0.25s ease; }
+
+/* Avatar circle */
+.avatar-circle {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--gold); color: var(--primary);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1rem; flex-shrink: 0;
+}
+
+/* ---- TASK 3: Print styles ---- */
+@media print {
+  .sidebar, .topbar, .btn, form { display: none !important; }
+  .main-content { margin-left: 0 !important; }
+  .crm-card { box-shadow: none !important; border: 1px solid #ccc !important; }
+}
